@@ -1320,7 +1320,7 @@
             <span class="font-bold text-sm text-white text-center leading-snug">Jadwal<br>Fireshift</span>
           </button>
 
-          <button onclick="openScreen('report-screen')" class="group flex-1 flex flex-col items-center justify-center p-4 bg-[#7f1731]/82 text-white backdrop-blur-xl rounded-2xl shadow-[0_14px_30px_rgba(65,8,28,.28)] border border-[#ffd6a0]/35 hover:-translate-y-1 hover:shadow-xl transition-all duration-200 active:scale-95">
+          <button onclick="openTodayReportFromHome()" class="group flex-1 flex flex-col items-center justify-center p-4 bg-[#7f1731]/82 text-white backdrop-blur-xl rounded-2xl shadow-[0_14px_30px_rgba(65,8,28,.28)] border border-[#ffd6a0]/35 hover:-translate-y-1 hover:shadow-xl transition-all duration-200 active:scale-95">
             <div class="w-14 h-14 rounded-full bg-[#ffd6a0] flex items-center justify-center shadow-lg mb-3 border border-white/40 group-hover:bg-white transition-colors duration-300">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#e60013] group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -1330,6 +1330,8 @@
           </button>
 
         </div>
+
+
       </div>
       
       <!-- Footer -->
@@ -1347,11 +1349,11 @@
     <div id="calendar-screen" class="screen bg-[#111] flex flex-col z-20 translate-x-full">
       
       <header class="flex-none flex items-center justify-between px-3 py-3 bg-[#1e2188] text-white shadow-md relative z-10">
-        <button onclick="closeScreen('calendar-screen')" class="p-2 text-white/90 hover:text-white transition active:scale-95 flex items-center gap-1.5 bg-white/10 rounded-lg">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <button onclick="closeScreen('calendar-screen')" class="px-2.5 py-2 text-white/95 hover:text-white transition active:scale-95 flex items-center gap-1 bg-white/15 rounded-xl">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
           </svg>
-          <span class="font-bold text-sm hidden sm:block">Kembali</span>
+          <span class="font-bold text-xs sm:text-sm">Kembali</span>
         </button>
         <h2 class="font-extrabold text-lg tracking-wide text-white absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
           Jadwal Fireshift
@@ -1394,11 +1396,11 @@
     <div id="report-screen" class="screen bg-[#f4f5fb] flex flex-col z-20 translate-x-full">
       
       <header class="flex-none flex items-center justify-between px-3 py-3 bg-[#1e2188] text-white shadow-md relative z-10">
-        <button onclick="closeScreen('report-screen')" class="p-2 text-white/90 hover:text-white transition active:scale-95 flex items-center gap-1.5 bg-white/10 rounded-lg">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <button onclick="closeScreen('report-screen')" class="px-2.5 py-2 text-white/95 hover:text-white transition active:scale-95 flex items-center gap-1 bg-white/15 rounded-xl">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
           </svg>
-          <span class="font-bold text-sm hidden sm:block">Kembali</span>
+          <span class="font-bold text-xs sm:text-sm">Kembali</span>
         </button>
         <h2 class="font-extrabold text-lg tracking-wide text-white absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
           Laporan Unit Aktif
@@ -1436,13 +1438,7 @@
           </div>
         </div>
 
-        <!-- Tombol QR Code Unit -->
-        <button type="button" id="openQrModalBtn" class="bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-          </svg>
-          <span>QR Code Unit</span>
-        </button>
+
       </div>
 
       <!-- Dropdown Pemilih Unit Armada -->
@@ -1476,18 +1472,18 @@
     <!-- STICKY RINGKASAN STATISTIK & PROGRESS BAR PENGECEKAN -->
     <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm px-4 py-2.5 space-y-2">
       <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="bg-slate-100 rounded-xl py-1.5 px-2">
+        <button type="button" id="statTotalCard" class="bg-slate-100 hover:bg-slate-200/80 rounded-xl py-1.5 px-2 transition cursor-pointer active:scale-95 text-center">
           <div class="text-[10px] font-semibold text-slate-500 uppercase">Total Item</div>
           <div id="statTotal" class="font-mono font-extrabold text-sm sm:text-base text-slate-800">35</div>
-        </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl py-1.5 px-2">
+        </button>
+        <button type="button" id="statGoodCard" class="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl py-1.5 px-2 transition cursor-pointer active:scale-95 text-center">
           <div class="text-[10px] font-semibold text-emerald-700 uppercase">Baik / Lengkap</div>
           <div id="statGood" class="font-mono font-extrabold text-sm sm:text-base text-emerald-700">0</div>
-        </div>
-        <div class="bg-red-50 border border-red-200 rounded-xl py-1.5 px-2">
+        </button>
+        <button type="button" id="statBadCard" class="bg-red-50 hover:bg-red-100/80 border border-red-200 rounded-xl py-1.5 px-2 transition cursor-pointer active:scale-95 text-center">
           <div class="text-[10px] font-semibold text-red-700 uppercase">Rusak / Tdk Ada</div>
           <div id="statBad" class="font-mono font-extrabold text-sm sm:text-base text-red-600">0</div>
-        </div>
+        </button>
       </div>
 
       <!-- Progress Bar Pengecekan -->
@@ -1527,8 +1523,8 @@
               <input type="date" id="inputTanggal" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-600" />
             </div>
             <div>
-              <label for="inputHari" class="block text-xs font-semibold text-slate-600 mb-1">Hari</label>
-              <input type="text" id="inputHari" placeholder="Otomatis dari tanggal" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-600" />
+              <label for="inputHari" class="block text-xs font-semibold text-slate-600 mb-1">Hari (Otomatis)</label>
+              <input type="text" id="inputHari" readonly tabindex="-1" placeholder="Otomatis dari tanggal" class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 cursor-default" />
             </div>
           </div>
 
@@ -1546,15 +1542,15 @@
             <div class="text-xs font-bold text-red-700 uppercase tracking-wide">Kepala Regu Naik Piket (Menerima)</div>
             <label for="karuNaikNama" class="block text-[11px] font-medium text-slate-600">Nama Lengkap</label>
             <input type="text" id="karuNaikNama" placeholder="Nama kepala regu naik piket" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
-            <div class="flex justify-between items-center"><label class="text-[11px] font-semibold text-slate-600">Tanda tangan</label><button type="button" id="clearKaruNaikSignature" class="text-[11px] font-bold text-red-700">Hapus</button></div>
-            <canvas id="karuNaikSignature" width="600" height="240" class="w-full aspect-[5/2] bg-white border border-dashed border-slate-300 rounded-xl touch-none"></canvas>
+            <div class="flex justify-between items-center gap-2"><label class="text-[11px] font-semibold text-slate-600">Tanda tangan</label><div class="flex items-center gap-2"><button type="button" id="toggleKaruNaikSignature" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700">Mulai TTD</button><button type="button" id="clearKaruNaikSignature" class="text-[11px] font-bold text-red-700">Hapus</button></div></div>
+            <canvas id="karuNaikSignature" width="600" height="240" class="w-full aspect-[5/2] bg-white border border-dashed border-slate-300 rounded-xl touch-pan-y"></canvas>
           </div>
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
             <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Kepala Regu Lepas Piket (Menyerahkan)</div>
             <label for="karuLepasNama" class="block text-[11px] font-medium text-slate-600">Nama Lengkap</label>
             <input type="text" id="karuLepasNama" placeholder="Nama kepala regu lepas piket" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
-            <div class="flex justify-between items-center"><label class="text-[11px] font-semibold text-slate-600">Tanda tangan</label><button type="button" id="clearKaruLepasSignature" class="text-[11px] font-bold text-red-700">Hapus</button></div>
-            <canvas id="karuLepasSignature" width="600" height="240" class="w-full aspect-[5/2] bg-white border border-dashed border-slate-300 rounded-xl touch-none"></canvas>
+            <div class="flex justify-between items-center gap-2"><label class="text-[11px] font-semibold text-slate-600">Tanda tangan</label><div class="flex items-center gap-2"><button type="button" id="toggleKaruLepasSignature" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700">Mulai TTD</button><button type="button" id="clearKaruLepasSignature" class="text-[11px] font-bold text-red-700">Hapus</button></div></div>
+            <canvas id="karuLepasSignature" width="600" height="240" class="w-full aspect-[5/2] bg-white border border-dashed border-slate-300 rounded-xl touch-pan-y"></canvas>
           </div>
         </div>
       </section>
@@ -1570,45 +1566,38 @@
         </div>
 
         <!-- Aksi Cepat 1-Klik -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button type="button" id="markAllNormalBtn" class="sm:col-span-2 py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="markAllNormalBtn" class="col-span-2 py-3 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-xs transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>Semua Normal (Baik &amp; Ada)</span>
+            <span>Cek Semua Baik</span>
           </button>
 
-          <button type="button" id="resetChecklistBtn" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-700 border border-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          <button type="button" id="resetChecklistBtn" class="py-3 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>Reset Ceklis</span>
+            <span>Reset</span>
           </button>
         </div>
 
-        <!-- Pencarian Nama Alat -->
-        <div class="relative">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input type="text" id="searchInput" placeholder="Cari alat (misal: Selang, SCBA, Nozzle, APAR, Ganco)..." class="w-full rounded-xl border border-slate-300 pl-10 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
-          <button type="button" id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">
-            &times;
-          </button>
-        </div>
-
-        <!-- Filter Tab -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5">
-          <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
-            Semua (<span id="filterAllCount">35</span>)
-          </button>
-          <button type="button" data-filter="problem" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
-            Bermasalah / Rusak / Tdk Ada (<span id="filterProblemCount">0</span>)
-          </button>
-          <button type="button" data-filter="unchecked" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+        <!-- Pencarian & Filter Belum Dicek (Filter Total/Baik/Rusak langsung dari kartu atas) -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="Cari nama alat..." class="w-full rounded-xl border border-slate-300 pl-10 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+            <button type="button" id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">
+              &times;
+            </button>
+          </div>
+          <button type="button" data-filter="unchecked" class="filter-btn px-3 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition shrink-0">
             Belum Dicek (<span id="filterUncheckedCount">35</span>)
           </button>
         </div>
+        <p class="text-[11px] text-slate-500">Tip: Tekan kotak <strong>Total</strong>, <strong>Baik</strong>, atau <strong>Rusak</strong> di atas untuk menyaring daftar alat.</p>
       </section>
 
       <!-- DAFTAR KARTU ITEM PERALATAN -->
@@ -1616,11 +1605,17 @@
         <!-- Dirender dinamis oleh JavaScript sesuai Unit aktif -->
       </section>
 
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-800 text-sm">Tambah Peralatan</h2><span class="text-[10px] text-slate-500">Item tambahan unit</span></div>
-        <div class="grid grid-cols-[1fr_68px_86px] gap-2"><input id="newEquipmentName" type="text" placeholder="Nama peralatan baru" class="min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm"/><input id="newEquipmentQty" type="number" min="1" value="1" class="rounded-xl border border-slate-300 px-2.5 py-2 text-sm"/><select id="newEquipmentUnit" class="rounded-xl border border-slate-300 bg-white px-2 py-2 text-xs font-semibold text-slate-700"><option value="Buah">Buah</option><option value="Rol">Rol</option><option value="Set">Set</option><option value="Unit">Unit</option><option value="Pcs">Pcs</option><option value="Pasang">Pasang</option><option value="Botol">Botol</option><option value="Meter">Meter</option></select></div>
-        <button id="addEquipmentBtn" type="button" class="w-full rounded-xl bg-slate-800 text-white py-2.5 text-xs font-bold">＋ Tambahkan ke daftar</button>
-      </section>
+      <details class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none font-bold text-slate-700 text-sm">
+          <span>＋ Tambah Peralatan Baru (Opsional)</span>
+          <span class="text-xs font-semibold text-slate-400 group-open:hidden">Buka</span>
+          <span class="text-xs font-semibold text-slate-400 hidden group-open:inline">Tutup</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-100 space-y-3">
+          <div class="grid grid-cols-[1fr_68px_86px] gap-2"><input id="newEquipmentName" type="text" placeholder="Nama peralatan baru" class="min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm"/><input id="newEquipmentQty" type="number" min="1" value="1" class="rounded-xl border border-slate-300 px-2.5 py-2 text-sm"/><select id="newEquipmentUnit" class="rounded-xl border border-slate-300 bg-white px-2 py-2 text-xs font-semibold text-slate-700"><option value="Buah">Buah</option><option value="Rol">Rol</option><option value="Set">Set</option><option value="Unit">Unit</option><option value="Pcs">Pcs</option><option value="Pasang">Pasang</option><option value="Botol">Botol</option><option value="Meter">Meter</option></select></div>
+          <button id="addEquipmentBtn" type="button" class="w-full rounded-xl bg-slate-800 text-white py-2.5 text-xs font-bold">＋ Tambahkan ke daftar</button>
+        </div>
+      </details>
 
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
         <h2 class="font-bold text-slate-800 text-sm">Keterangan</h2>
@@ -1639,22 +1634,32 @@
         </button>
       </div>
 
-      <!-- PREVIEW TEKS LAPORAN WHATSAPP -->
-      <section id="reportPreview" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs shrink-0">3</span>
-            <div>
-              <h2 class="font-bold text-slate-800 text-sm">Pratinjau Laporan Grup WA</h2>
-              <p class="text-[11px] text-slate-500">Terformat otomatis sesuai data di atas</p>
-            </div>
+      <!-- KIRIM LAPORAN WHATSAPP (LANGSUNG 1 LANGKAH) -->
+      <section id="reportPreview" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 scroll-mt-36">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">3</span>
+          <div>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Kirim Laporan WhatsApp</h2>
+            <p id="waActionHint" class="text-xs text-slate-500">Periksa semua peralatan terlebih dahulu agar siap dikirim.</p>
           </div>
         </div>
-        <div id="waPreviewBox" class="bg-slate-900 text-slate-100 rounded-xl p-3.5 font-mono text-[11px] sm:text-xs leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto border border-slate-700"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" id="sendWaBtn" disabled aria-disabled="true" class="w-full py-3.5 px-4 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-not-allowed transition">
+            <span>🟢</span><span id="waActionLabel">Selesaikan pemeriksaan dulu</span>
+          </button>
+          <button type="button" id="copyWaBtn" disabled aria-disabled="true" class="w-full py-3.5 px-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed transition">
+            <span>Salin Teks Laporan</span>
+          </button>
+        </div>
+        <details class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+          <summary class="cursor-pointer text-xs font-bold text-slate-700">Lihat Teks Laporan WA</summary>
+          <div id="waPreviewBox" class="mt-2.5 bg-slate-900 text-slate-100 rounded-xl p-3 font-mono text-[11px] sm:text-xs leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto border border-slate-700"></div>
+        </details>
       </section>
 
-      <section id="reportSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 mt-4 mb-4 scroll-mt-36">
-        <div class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs">↓</span><div><h2 class="font-bold text-slate-800 text-sm">Unduh / Cetak Laporan</h2><p class="text-[11px] text-slate-500">Ukuran resmi F4 / Folio (215 &times; 330 mm) &bull; 1 lembar per hari</p></div></div>
+      <!-- UNDUH / CETAK LAPORAN F4 & QR UNIT -->
+      <section id="reportSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 mt-4 mb-6 scroll-mt-36">
+        <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0">4</span><div><h2 class="font-bold text-slate-800 text-sm sm:text-base">Unduh / Cetak Laporan</h2><p class="text-[11px] text-slate-500">Ukuran resmi F4 / Folio (215 &times; 330 mm) &bull; 1 lembar per hari</p></div></div>
         <div class="grid grid-cols-2 gap-2">
           <label class="text-xs font-semibold text-slate-600">Jenis laporan<select id="downloadScope" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"><option value="daily">Harian</option><option value="monthly">Bulanan</option></select></label>
           <label class="text-xs font-semibold text-slate-600">Format<select id="downloadFormat" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"><option value="pdf">PDF (F4)</option><option value="jpg">JPG (F4)</option></select></label>
@@ -1664,24 +1669,18 @@
           <label class="block text-xs font-semibold text-slate-600">Bulan<input type="month" id="printMonth" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"/></label>
           <label class="block text-xs font-semibold text-slate-600">Isi laporan<select id="monthlyMode" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"><option value="summary">Rekap bulanan (1 lembar F4)</option><option value="detail">Rincian ceklis harian sebulan penuh (1 lembar F4/hari)</option></select></label>
         </div>
-        <button type="button" id="downloadReportBtn" class="w-full rounded-xl bg-amber-600 hover:bg-amber-700 text-white py-3 text-sm font-bold">Unduh Laporan</button>
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">Cadangan & Pemulihan Data (JSON)</span>
-            <span class="text-[10px] text-slate-400">Arsip lokal pos</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="exportJsonBackupBtn" class="rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 py-2.5 px-3 text-xs font-bold">Ekspor JSON</button>
-            <button type="button" id="importJsonBackupBtn" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 py-2.5 px-3 text-xs font-bold">Pulihkan JSON</button>
-            <input type="file" id="importJsonBackupInput" accept="application/json,.json" class="hidden"/>
-          </div>
+        <button type="button" id="downloadReportBtn" class="w-full rounded-xl bg-amber-600 hover:bg-amber-700 text-white py-3.5 text-sm font-bold">Unduh Laporan</button>
+        <div class="pt-2 border-t border-slate-100">
+          <button type="button" id="openQrModalBtn" class="w-full rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>Lihat / Cetak Stiker QR Code Unit</span>
+          </button>
         </div>
       </section>
     </main>
 
     <nav class="app-bottom-nav no-print" aria-label="Navigasi utama">
       <a class="bottom-nav-link is-active" href="#dashboardTop" data-nav-target="dashboardTop" aria-label="Beranda">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Atas</span>
       </a>
       <a class="bottom-nav-link" href="#dutySection" data-nav-target="dutySection" aria-label="Piket">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Piket</span>
@@ -1689,29 +1688,10 @@
       <a class="bottom-nav-link" href="#equipmentTools" data-nav-target="equipmentTools" aria-label="Peralatan">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 17.5 9.5M4 20l6.8-6.8m-2.3-2.3 5.8-5.8a3 3 0 0 1 4.2 4.2l-5.8 5.8M4 20l-1-1 4.5-4.5 1 1z"/></svg><span>Peralatan</span>
       </a>
-      <a class="bottom-nav-link" href="#reportSection" data-nav-target="reportSection" aria-label="Laporan">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Laporan</span>
+      <a class="bottom-nav-link" href="#reportPreview" data-nav-target="reportPreview" aria-label="Laporan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Kirim &amp; Unduh</span>
       </a>
     </nav>
-
-    <!-- Tombol laporan WhatsApp terpadu -->
-    <footer class="mt-6 mb-5 border-t border-slate-200 bg-white px-4 py-4">
-      <div class="max-w-2xl mx-auto space-y-2">
-        <button type="button" id="waActionBtn" disabled aria-disabled="true" class="w-full py-3 px-4 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-not-allowed">
-          <span>🟢</span><span id="waActionLabel">Selesaikan pemeriksaan terlebih dahulu</span>
-        </button>
-        <p id="waActionHint" class="text-center text-[11px] text-slate-500">Tombol WhatsApp aktif setelah seluruh peralatan selesai diperiksa.</p>
-      </div>
-    </footer>
-
-    <div id="waActionModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3 shadow-2xl">
-        <div class="flex items-center justify-between"><h3 class="font-bold text-slate-900">Laporan WhatsApp</h3><button id="closeWaActionModal" class="w-8 h-8 rounded-full bg-slate-100 font-bold">×</button></div>
-        <p class="text-xs text-slate-500">Pilih tindakan untuk laporan yang sama.</p>
-        <button id="copyWaBtn" class="w-full rounded-xl bg-slate-800 text-white py-3 text-sm font-bold">Salin teks laporan</button>
-        <button id="sendWaBtn" class="w-full rounded-xl bg-emerald-600 text-white py-3 text-sm font-bold">Buka WhatsApp untuk mengirim</button>
-      </div>
-    </div>
 
     <!-- =================================================================== -->
     <!-- MODAL QR CODE UNIT (UNTUK TEMPEL DI KOMPARTEMEN ARMADA)             -->
@@ -1824,33 +1804,6 @@
       </div>
     </div>
 
-    <!-- MODAL PEMBERITAHUAN PRUNING CACHE LOKAL (>35 HARI) -->
-    <div id="pruneNoticeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Pembersihan Cache Lokal</span>
-            <h3 id="pruneModalTitle" class="font-extrabold text-slate-900 text-base mt-1">Arsipkan Data Lama Sebelum Dihapus?</h3>
-          </div>
-          <button type="button" id="closePruneModalBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold shrink-0">&times;</button>
-        </div>
-        <p id="pruneModalDesc" class="text-xs text-slate-600 leading-relaxed"></p>
-        <div class="space-y-2 pt-1">
-          <button type="button" id="pruneDownloadAndCleanBtn" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
-            ↓ Unduh Laporan Timbang Terima (PDF F4) &amp; Bersihkan
-          </button>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="pruneLaterBtn" class="py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50">
-              Nanti Saja
-            </button>
-            <button type="button" id="pruneCleanOnlyBtn" class="py-2.5 px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 font-bold text-xs hover:bg-red-100">
-              Hapus Tanpa Unduh
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- TOAST NOTIFIKASI (PENGGANTI alert()) -->
     <div id="toastNotification" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
       <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-slate-700 whitespace-nowrap">
@@ -1916,9 +1869,22 @@
 
   <script>
     
-    /* ----- NAVIGATION LOGIC (ROBUST DISPLAY-BASED PORTAL) ----- */
-    let portalScreenHistory = false;
+    /* ----- ADAPTIVE PORTAL NAVIGATION (GESTURE-BACKED HISTORY STACK) ----- */
     let activePortalScreen = null;
+    let previousPortalScreen = null;
+    let portalScreenHistoryDepth = 0;
+    let suppressPortalPopstate = false;
+
+    function pushPortalHistoryState(stateObj, hashSuffix = '') {
+      try {
+        const base = window.location.pathname + window.location.search;
+        const targetUrl = hashSuffix ? `${base}#${hashSuffix}` : window.location.href;
+        history.pushState(stateObj, '', targetUrl);
+        portalScreenHistoryDepth++;
+      } catch (e) {
+        console.warn('History API terbatas:', e);
+      }
+    }
 
     function showPortalHome() {
       const home = document.getElementById('home-screen');
@@ -1937,9 +1903,27 @@
         home.setAttribute('aria-hidden', 'false');
       }
       activePortalScreen = null;
+      previousPortalScreen = null;
     }
 
-    function openScreen(targetScreenId) {
+    function openTodayReportFromHome() {
+      openScreen('report-screen');
+      const todayDuty = typeof getCurrentDutyDateISO === 'function' ? getCurrentDutyDateISO() : getCurrentDutyDateISO();
+      const dateInput = document.getElementById('inputTanggal');
+      if (dateInput && todayDuty) dateInput.value = todayDuty;
+      if (typeof listenDailyData === 'function' && todayDuty) {
+        const curState = typeof getActiveState === 'function' ? getActiveState() : null;
+        if (!curState || curState.tanggal !== todayDuty) {
+          listenDailyData(activeUnitId, todayDuty);
+        } else {
+          if (typeof showLockStatus === 'function') showLockStatus();
+        }
+      }
+      const scroller = document.getElementById('report-app-scroll');
+      if (scroller) scroller.scrollTop = 0;
+    }
+
+    function openScreen(targetScreenId, opts = {}) {
       const home = document.getElementById('home-screen');
       const target = document.getElementById(targetScreenId);
       if (!home || !target || !['calendar-screen', 'report-screen'].includes(targetScreenId)) {
@@ -1947,8 +1931,6 @@
         return;
       }
 
-      // Tampilkan layar dengan display eksplisit. Ini lebih andal pada Chrome Android
-      // saat file dibuka dari folder Download/content:// dan tidak bergantung pada kelas transform.
       home.style.display = 'none';
       home.style.visibility = 'hidden';
       home.setAttribute('aria-hidden', 'true');
@@ -1971,6 +1953,12 @@
       target.style.transform = 'none';
       target.style.zIndex = '30';
       target.setAttribute('aria-hidden', 'false');
+
+      const wasDifferentScreen = activePortalScreen && activePortalScreen !== targetScreenId;
+      if (!opts.fromPopstate) {
+        if (wasDifferentScreen) previousPortalScreen = activePortalScreen;
+        else if (!activePortalScreen) previousPortalScreen = null;
+      }
       activePortalScreen = targetScreenId;
 
       if (targetScreenId === 'report-screen') {
@@ -1981,22 +1969,31 @@
           scroller.style.minHeight = '0';
           scroller.style.flex = '1 1 0%';
           scroller.style.overflowY = 'auto';
+          if (!opts.preserveScroll) scroller.scrollTop = 0;
         }
       }
 
-      if (!portalScreenHistory) {
-        try {
-          history.pushState({ portalScreen: targetScreenId }, '', location.href);
-          portalScreenHistory = true;
-        } catch (e) {
-          // File locale content:// dapat membatasi History API; navigasi tetap berjalan.
-          portalScreenHistory = false;
-          console.warn('History API tidak tersedia; navigasi tetap aktif:', e);
-        }
+      // Selalu buat entri history dari aksi user agar tombol Back Chrome Android tidak melewatinya
+      if (!opts.skipPush && !opts.fromPopstate) {
+        pushPortalHistoryState({ portalScreen: targetScreenId, prev: previousPortalScreen || 'home' }, targetScreenId);
       }
     }
 
-    function closeScreen(targetScreenId) {
+    function closeScreen(targetScreenId, opts = {}) {
+      if (!opts.fromPopstate && portalScreenHistoryDepth > 0) {
+        try {
+          history.back();
+          return;
+        } catch (e) {}
+      }
+
+      const returnTo = previousPortalScreen;
+      previousPortalScreen = null;
+      if (returnTo && returnTo !== targetScreenId) {
+        activePortalScreen = null;
+        openScreen(returnTo, { skipPush: true, fromPopstate: true, preserveScroll: true });
+        return;
+      }
       const target = document.getElementById(targetScreenId);
       if (target) {
         target.style.display = 'none';
@@ -2004,10 +2001,6 @@
         target.setAttribute('aria-hidden', 'true');
       }
       showPortalHome();
-      if (portalScreenHistory) {
-        portalScreenHistory = false;
-        try { history.back(); } catch (e) { console.warn('Kembali:', e); }
-      }
     }
 
     // Navigasi tombol Back Android/browser dikelola terpusat pada handler popstate terpadu.
@@ -2021,14 +2014,39 @@
     let selectedCalendarDate = null;
     let calendarReportUnsubscribe = null;
 
+    // =========================================================================
+    // 2. UTILITAS TANGGAL, HARI & FORMAT TEKS
+    // =========================================================================
+    const SHIFT_ANCHOR_DATE = '2026-11-15';
+    const SHIFT_ANCHOR_GROUP_INDEX = 0; // Group A bertugas mulai 15 Nov 2026 pukul 07.30 WIB
+    const GROUPS = ['Group A', 'Group B', 'Group C'];
+
+    function jakartaParts(date = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date);
+      return Object.fromEntries(parts.map(p => [p.type, p.value]));
+    }
+    function addDaysISO(iso, amount) {
+      const [y,m,d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + amount));
+      return dt.toISOString().slice(0,10);
+    }
+    function getCurrentDutyDateISO() {
+      const x = jakartaParts();
+      const today = `${x.year}-${x.month}-${x.day}`;
+      return (Number(x.hour) < 7 || (Number(x.hour) === 7 && Number(x.minute) < 30)) ? addDaysISO(today, -1) : today;
+    }
+    function getGroupForDutyDate(iso) {
+      const [ay,am,ad] = SHIFT_ANCHOR_DATE.split('-').map(Number);
+      const [y,m,d] = iso.split('-').map(Number);
+      const days = Math.round((Date.UTC(y,m-1,d) - Date.UTC(ay,am-1,ad)) / 86400000);
+      return GROUPS[((SHIFT_ANCHOR_GROUP_INDEX + days) % 3 + 3) % 3];
+    }
+
     function calendarISO(year, month, day) {
       return `${year}-${String(month + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     }
     function calendarTodayISO() {
-      if (typeof getCurrentDutyDateISO === 'function') return getCurrentDutyDateISO();
-      const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-      const v = Object.fromEntries(parts.map(x => [x.type,x.value]));
-      return `${v.year}-${v.month}-${v.day}`;
+      return getCurrentDutyDateISO();
     }
     function getReserveInfo(year, month, day) {
       // Cadangan hanya masuk pada hari Selasa (2), Rabu (3), dan Kamis (4),
@@ -2144,16 +2162,6 @@
       const scroller = document.getElementById('calendar-container');
       if (scroller) scroller.scrollTop = 0;
     }
-    function setCalendarYear(value) {
-      const year = Number(value);
-      if (!Number.isInteger(year) || year < 1900 || year > 2100) return;
-      selectedCalendarYear = year;
-      selectedCalendarDate = null;
-      renderCalendarMonths();
-      const scroller = document.getElementById('calendar-container');
-      if (scroller) scroller.scrollTop = 0;
-    }
-    function changeCalendarYear(delta) { setCalendarYear(selectedCalendarYear + Number(delta)); }
     function goCalendarToday() {
       const today = calendarTodayISO();
       selectedCalendarYear = Number(today.slice(0,4));
@@ -2167,15 +2175,18 @@
     }
     window.setCalendarMonth = setCalendarMonth;
     window.changeCalendarMonth = changeCalendarMonth;
-    window.setCalendarYear = setCalendarYear;
-    window.changeCalendarYear = changeCalendarYear;
     window.goCalendarToday = goCalendarToday;
     let calendarModalUnsubscribe = null;
-    function closeCalendarReportModal() {
+    function closeCalendarReportModal(fromPopstate = false) {
       const modal = document.getElementById('calendarReportModal');
+      const wasOpen = modal && !modal.classList.contains('hidden') && modal.style.display !== 'none';
       if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
       document.body.style.overflow = '';
       if (calendarModalUnsubscribe) { calendarModalUnsubscribe(); calendarModalUnsubscribe = null; }
+      if (!fromPopstate && wasOpen && typeof portalScreenHistoryDepth !== 'undefined' && portalScreenHistoryDepth > 0 && history.state && history.state.portalModal === 'calendarReportModal') {
+        suppressPortalPopstate = true;
+        try { history.back(); } catch (e) { suppressPortalPopstate = false; }
+      }
     }
     window.closeCalendarReportModal = closeCalendarReportModal;
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCalendarReportModal(); });
@@ -2193,10 +2204,13 @@
         return d.record_type !== 'master' && d.payload && d.unit_id;
       });
       if (!daily.length) {
-        host.innerHTML = `<div class="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm">
-          <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">📋</div>
-          <p class="font-bold text-slate-800">Belum ada laporan</p>
-          <p class="mt-1 text-xs text-slate-500">Belum ada laporan unit tersimpan pada tanggal ini.</p>
+        const unitBtns = (typeof UNITS_CONFIG !== 'undefined' ? Object.values(UNITS_CONFIG) : []).map(u =>
+          `<button type="button" onclick="openReportFromCalendar('${escapeHtml(u.id)}', '${escapeHtml(selectedCalendarDate || '')}')" class="w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800">Cek Lembar E-Ceklis &bull; ${escapeHtml(u.tnkb || u.id)}</button>`
+        ).join('');
+        host.innerHTML = `<div class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm space-y-2.5">
+          <p class="font-bold text-slate-800 text-sm">Belum ada laporan tersimpan</p>
+          <p class="text-xs text-slate-500">Belum ada data ceklis unit pada tanggal ini.</p>
+          ${unitBtns ? `<div class="pt-1 space-y-1.5">${unitBtns}</div>` : ''}
         </div>`;
         return;
       }
@@ -2208,47 +2222,46 @@
         const items = Array.isArray(st.items) ? st.items : [];
         const checked = items.filter(x => x && x.checked).length;
         const total = items.length;
-        const signatures = [!!st.tandaTanganNaik, !!st.tandaTanganLepas];
-        const signatureLabel = `${signatures.filter(Boolean).length}/2 tanda tangan`;
-        const critical = items.filter(x => x && (
-          !x.checked || x.condition === 'rusak' || x.status === 'tdk_ada' || x.status === 'tidak_ada' || x.status === 'hilang' ||
-          (Number(x.badQty) > 0) || (typeof x.note === 'string' && x.note.trim())
-        ));
-        const criticalHtml = critical.length ? `
-          <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-            <p class="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-amber-800">Perlu perhatian (${critical.length})</p>
-            <div class="space-y-1.5">${critical.slice(0,6).map(x => {
-              const reason = [
-                !x.checked ? 'Belum dicek' : '',
-                x.condition === 'rusak' || Number(x.badQty) > 0 ? `Rusak${Number(x.badQty)>0 ? ` ${x.badQty}` : ''}` : '',
-                x.status === 'tdk_ada' || x.status === 'tidak_ada' || x.status === 'hilang' ? 'Tidak ada' : '',
-                x.note && x.note.trim() ? x.note.trim() : ''
-              ].filter(Boolean).join(' · ');
-              return `<div class="flex items-start justify-between gap-3 text-xs"><span class="min-w-0 font-semibold text-slate-800">${escapeHtml(x.name || 'Peralatan')}</span><span class="shrink-0 text-right text-amber-800">${escapeHtml(reason)}</span></div>`;
-            }).join('')}</div>
-            ${critical.length > 6 ? `<p class="mt-2 text-[10px] text-amber-700">+ ${critical.length-6} item lainnya</p>` : ''}
-          </div>` : `<div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">Tidak ada item bermasalah yang tercatat.</div>`;
-        const notes = String(st.keteranganUmum || [st.catatanKondisiUnit, st.jurnalKegiatan].filter(Boolean).join('\n')).trim();
-        const notesHtml = notes ? `<div class="mt-3 rounded-xl bg-slate-50 p-3"><p class="mb-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Keterangan / jurnal</p><p class="whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700">${escapeHtml(notes)}</p></div>` : '';
-        const statusText = data.status === 'draft' ? 'Draft' : 'Tersimpan';
-        return `<article class="mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" style="color-scheme:light;color:#0f172a">
-          <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-3 py-3">
-            <div class="min-w-0"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${escapeHtml(data.unit_id)}</p><h4 class="mt-0.5 text-sm font-extrabold leading-snug text-slate-900">${escapeHtml(unitName)}</h4><p class="mt-1 text-[11px] text-slate-500">${escapeHtml(st.hari || getIndonesianDayName(st.tanggal || selectedCalendarDate))} · Regu ${escapeHtml(st.regu || getGroupForDutyDate(st.tanggal || selectedCalendarDate))}</p></div>
-            <span class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800">${statusText}</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2 px-3 pt-3">
-            <div class="rounded-xl bg-slate-100 p-2"><p class="text-[10px] text-slate-500">Checklist</p><p class="mt-0.5 text-base font-extrabold text-slate-900">${checked}<span class="text-xs font-semibold text-slate-500">/${total}</span></p></div>
-            <div class="rounded-xl bg-slate-100 p-2"><p class="text-[10px] text-slate-500">Tanda tangan</p><p class="mt-0.5 text-sm font-extrabold text-slate-900">${signatureLabel}</p></div>
-            <div class="rounded-xl bg-slate-100 p-2"><p class="text-[10px] text-slate-500">Perlu perhatian</p><p class="mt-0.5 text-base font-extrabold ${critical.length ? 'text-amber-700' : 'text-emerald-700'}">${critical.length}</p></div>
-          </div>
-          <div class="px-3 pb-3">${criticalHtml}${notesHtml}
-            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">
-              <button type="button" onclick="openReportFromCalendar('${escapeHtml(data.unit_id)}', '${escapeHtml(st.tanggal || selectedCalendarDate || '')}')" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 text-xs font-bold">Buka di E-Ceklis &rarr;</button>
+        const sigCount = [!!st.tandaTanganNaik, !!st.tandaTanganLepas].filter(Boolean).length;
+        const rusakCount = items.filter(x => x && x.checked && (x.condition === 'rusak' || Number(x.badQty) > 0)).length;
+        const tdkAdaCount = items.filter(x => x && x.checked && (x.status === 'tdk_ada' || x.status === 'tidak_ada' || x.status === 'hilang')).length;
+        const belumCount = Math.max(0, total - checked);
+        const problemCount = rusakCount + tdkAdaCount;
+
+        const summaryParts = [];
+        if (rusakCount) summaryParts.push(`${rusakCount} rusak`);
+        if (tdkAdaCount) summaryParts.push(`${tdkAdaCount} tidak ada`);
+        if (belumCount) summaryParts.push(`${belumCount} belum dicek`);
+        const isClean = problemCount === 0 && belumCount === 0;
+        const summaryLine = isClean
+          ? 'Semua peralatan normal & lengkap'
+          : summaryParts.join(' · ');
+
+        const badgeClass = isClean
+          ? 'bg-emerald-100 text-emerald-800'
+          : (problemCount ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800');
+        const badgeText = isClean
+          ? 'Normal'
+          : (problemCount ? `${problemCount} Bermasalah` : 'Belum Lengkap');
+
+        return `<article class="mb-2.5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-3" style="color-scheme:light;color:#0f172a">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h4 class="text-sm font-extrabold leading-snug text-slate-900 truncate">${escapeHtml(unitName)}</h4>
+              <p class="text-[11px] text-slate-500">${escapeHtml(st.hari || getIndonesianDayName(st.tanggal || selectedCalendarDate))} &bull; Regu ${escapeHtml(st.regu || getGroupForDutyDate(st.tanggal || selectedCalendarDate))}</p>
             </div>
+            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badgeClass}">${badgeText}</span>
           </div>
+          <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
+            <div class="rounded-xl bg-slate-100 py-1.5 px-2"><p class="text-[10px] text-slate-500">Ceklis</p><p class="text-xs font-extrabold text-slate-900">${checked}/${total}</p></div>
+            <div class="rounded-xl bg-slate-100 py-1.5 px-2"><p class="text-[10px] text-slate-500">Masalah</p><p class="text-xs font-extrabold ${problemCount ? 'text-red-700' : 'text-emerald-700'}">${problemCount}</p></div>
+            <div class="rounded-xl bg-slate-100 py-1.5 px-2"><p class="text-[10px] text-slate-500">TTD</p><p class="text-xs font-extrabold text-slate-900">${sigCount}/2</p></div>
+          </div>
+          <p class="mt-2 text-[11px] font-semibold ${isClean ? 'text-emerald-700' : 'text-amber-800'}">${escapeHtml(summaryLine)}</p>
+          <button type="button" onclick="openReportFromCalendar('${escapeHtml(data.unit_id)}', '${escapeHtml(st.tanggal || selectedCalendarDate || '')}')" class="mt-2.5 w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white py-2 px-3 text-xs font-bold">Cek Lembar E-Ceklis &rarr;</button>
         </article>`;
       }).join('');
-      host.innerHTML = `<div class="mx-auto w-full max-w-2xl">${cards}<p class="pb-1 text-center text-[10px] text-slate-400">Ringkasan laporan diperbarui otomatis saat data tersimpan berubah.</p></div>`;
+      host.innerHTML = `<div class="mx-auto w-full max-w-2xl">${cards}</div>`;
     }
     function selectCalendarDate(iso) {
       selectedCalendarDate = iso;
@@ -2261,6 +2274,7 @@
       if (titleDate) titleDate.textContent = calendarDateLabel(iso);
       if (modal) { modal.classList.remove('hidden'); modal.style.display = 'flex'; }
       document.body.style.overflow = 'hidden';
+      if (typeof pushPortalHistoryState === 'function') pushPortalHistoryState({ portalModal: 'calendarReportModal' }, 'calendar-detail');
       if (calendarModalUnsubscribe) { calendarModalUnsubscribe(); calendarModalUnsubscribe = null; }
       if (host) host.innerHTML = `<div class="mx-auto max-w-xl rounded-xl bg-white p-5 text-sm text-slate-600 shadow-sm">Mengambil preview laporan dari cloud...</div>`;
       if (typeof db === 'undefined' || !db) {
@@ -2282,7 +2296,7 @@
     }
     window.selectCalendarDate = selectCalendarDate;
     window.openReportFromCalendar = function(unitId, isoDate) {
-      closeCalendarReportModal();
+      closeCalendarReportModal(true);
       if (typeof openScreen === 'function') openScreen('report-screen');
       const sel = document.getElementById('unitSelector');
       if (sel && unitId && typeof UNITS_CONFIG !== 'undefined' && UNITS_CONFIG[unitId]) {
@@ -2599,40 +2613,7 @@
       }, err => { console.error('Master equipment listener:', err); setSyncBadge('offline', `Master cloud gagal: ${err.code || 'error'}`); });
     }
 
-    async function saveStandardQty(itemId, qty) {
-      const item = getActiveConfig().items.find(x => String(x.id) === String(itemId));
-      if (item) item.qty = Number(qty);
-      return saveMasterData(activeUnitId);
-    }
-
-    // =========================================================================
-    // 2. UTILITAS TANGGAL, HARI & FORMAT TEKS
-    // =========================================================================
-    const SHIFT_ANCHOR_DATE = '2026-11-15';
-    const SHIFT_ANCHOR_GROUP_INDEX = 0; // Group A bertugas mulai 15 Nov 2026 pukul 07.30 WIB
-    const GROUPS = ['Group A', 'Group B', 'Group C'];
-
-    function jakartaParts(date = new Date()) {
-      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date);
-      return Object.fromEntries(parts.map(p => [p.type, p.value]));
-    }
-    function addDaysISO(iso, amount) {
-      const [y,m,d] = iso.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + amount));
-      return dt.toISOString().slice(0,10);
-    }
-    function getCurrentDutyDateISO() {
-      const x = jakartaParts();
-      const today = `${x.year}-${x.month}-${x.day}`;
-      return (Number(x.hour) < 7 || (Number(x.hour) === 7 && Number(x.minute) < 30)) ? addDaysISO(today, -1) : today;
-    }
-    function getTodayISO() { return getCurrentDutyDateISO(); }
-    function getGroupForDutyDate(iso) {
-      const [ay,am,ad] = SHIFT_ANCHOR_DATE.split('-').map(Number);
-      const [y,m,d] = iso.split('-').map(Number);
-      const days = Math.round((Date.UTC(y,m-1,d) - Date.UTC(ay,am-1,ad)) / 86400000);
-      return GROUPS[((SHIFT_ANCHOR_GROUP_INDEX + days) % 3 + 3) % 3];
-    }
+    // Utilitas tanggal & regu piket WIB (07.30) sudah didefinisikan di atas agar dipakai bersama oleh seluruh layar.
     function isCurrentShiftEditable() {
       return getActiveState().tanggal === getCurrentDutyDateISO();
     }
@@ -2650,6 +2631,51 @@
       banner.textContent = editable
         ? '🟢 Periode piket aktif — pengisian dapat dilakukan sampai pukul 07.30 WIB berikutnya.'
         : `🔒 Laporan ${formatIndonesianDate(getActiveState().tanggal)} terkunci (hanya baca). Pengisian hanya tersedia pada periode piket yang sedang berjalan.`;
+
+      const readOnlyIds = ['karuNaikNama', 'karuLepasNama', 'generalRemarks', 'newEquipmentName', 'newEquipmentQty'];
+      readOnlyIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.readOnly = !editable;
+          el.classList.toggle('bg-slate-100', !editable);
+        }
+      });
+
+      const disableIds = [
+        'inputHari', 'newEquipmentUnit', 'addEquipmentBtn',
+        'markAllNormalBtn', 'resetChecklistBtn',
+        'clearKaruNaikSignature', 'clearKaruLepasSignature',
+        'toggleKaruNaikSignature', 'toggleKaruLepasSignature'
+      ];
+      disableIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = !editable;
+          el.classList.toggle('opacity-50', !editable);
+          el.classList.toggle('pointer-events-none', !editable);
+        }
+      });
+
+      document.querySelectorAll('.regu-btn').forEach(btn => {
+        btn.disabled = !editable;
+        if (!editable) btn.classList.add('pointer-events-none');
+        else btn.classList.remove('pointer-events-none');
+      });
+
+      ['karuNaikSignature', 'karuLepasSignature'].forEach(cid => {
+        const c = document.getElementById(cid);
+        if (c) {
+          if (!editable && typeof c._setSigningUnlocked === 'function') c._setSigningUnlocked(false);
+          c.classList.toggle('pointer-events-none', !editable);
+          c.classList.toggle('opacity-80', !editable);
+        }
+      });
+
+      const eqList = document.getElementById('equipmentList');
+      if (eqList) {
+        eqList.querySelectorAll('input, textarea, select').forEach(el => { el.readOnly = !editable; el.disabled = !editable; });
+        eqList.querySelectorAll('button').forEach(btn => { btn.disabled = !editable; });
+      }
     }
 
     function getIndonesianDayName(isoString) {
@@ -2714,7 +2740,7 @@
 
     function createInitialUnitState(unitId, targetDate) {
       const cfg = UNITS_CONFIG[unitId];
-      const tgl = targetDate || getTodayISO();
+      const tgl = targetDate || getCurrentDutyDateISO();
       return {
         tanggal: tgl,
         hari: getIndonesianDayName(tgl),
@@ -2830,7 +2856,11 @@
         localStorage.setItem(STORAGE_PREFIX + docId, JSON.stringify(st));
         localStorage.setItem(STORAGE_PREFIX + 'pending_' + docId, '1');
       } catch (err) {
-        pruneOldLocalStorage(14, true);
+        pruneOldLocalStorage(14);
+        try {
+          localStorage.setItem(STORAGE_PREFIX + docId, JSON.stringify(st));
+          localStorage.setItem(STORAGE_PREFIX + 'pending_' + docId, '1');
+        } catch (e2) {}
       }
 
       setSyncBadge('syncing', 'Menyinkronkan...');
@@ -3012,79 +3042,21 @@
     let pendingPruneEntries = [];
     let pruneModalDismissedThisSession = false;
 
-    function collectOldLocalEntries(maxAgeDays = 35) {
-      const results = [];
+    function pruneOldLocalStorage(maxAgeDays = 30) {
       try {
         const cutoffISO = addDaysISO(getCurrentDutyDateISO(), -maxAgeDays);
+        const keysToDelete = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
           if (!k || !k.startsWith(STORAGE_PREFIX) || k.startsWith(STORAGE_PREFIX + 'pending_')) continue;
           const suffix = k.slice(STORAGE_PREFIX.length);
           const m = suffix.match(/^(\d{4}-\d{2}-\d{2})_(.+)$/);
           if (m && m[1] < cutoffISO && localStorage.getItem(STORAGE_PREFIX + 'pending_' + suffix) !== '1') {
-            let parsed = null;
-            try { parsed = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
-            results.push({ key: k, tanggal: m[1], unitId: m[2], data: parsed });
+            keysToDelete.push(k);
           }
         }
-        results.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        keysToDelete.forEach(k => localStorage.removeItem(k));
       } catch (e) {}
-      return results;
-    }
-
-    async function downloadPruneArchiveAndClean(entries, shouldDownload = true) {
-      if (!entries || !entries.length) return;
-      if (shouldDownload) {
-        const validEntries = entries.filter(e => e && e.data && Array.isArray(e.data.items));
-        if (validEntries.length) {
-          const oldest = validEntries[0].tanggal;
-          const newest = validEntries[validEntries.length - 1].tanggal;
-          const pc = document.getElementById('printContainer');
-          if (pc) {
-            try {
-              setPrintPaperSize('portrait');
-              pc.innerHTML = validEntries.map(e => buildOfficialDailySheetHtml(e.data, e.unitId)).join('');
-              pc.classList.remove('hidden');
-              await downloadPdfF4(pc, `Laporan_Timbang_Terima_Arsip_${oldest}_sd_${newest}.pdf`, false);
-              pc.classList.add('hidden');
-            } catch (err) {
-              pc.classList.add('hidden');
-              showToast('Gagal membuat PDF arsip; cache lokal belum dihapus agar data tetap aman.');
-              return;
-            }
-          }
-        }
-      }
-      entries.forEach(e => {
-        try { localStorage.removeItem(e.key); } catch (err) {}
-      });
-      pendingPruneEntries = [];
-      showToast(shouldDownload
-        ? `File Laporan Timbang Terima (${entries.length} lembar PDF F4) diunduh & cache lokal dibersihkan.`
-        : `${entries.length} cache lokal lama dibersihkan.`
-      );
-    }
-
-    function pruneOldLocalStorage(maxAgeDays = 35, isQuotaEmergency = false) {
-      if (!isQuotaEmergency && pruneModalDismissedThisSession) return;
-      const entries = collectOldLocalEntries(maxAgeDays);
-      if (!entries.length) return;
-      pendingPruneEntries = entries;
-      const modal = document.getElementById('pruneNoticeModal');
-      const titleEl = document.getElementById('pruneModalTitle');
-      const descEl = document.getElementById('pruneModalDesc');
-      if (!modal || !descEl) return;
-      const oldest = entries[0].tanggal;
-      const newest = entries[entries.length - 1].tanggal;
-      if (titleEl) {
-        titleEl.textContent = isQuotaEmergency
-          ? 'Penyimpanan HP Penuh — Unduh Arsip Lama'
-          : 'Arsipkan Data Lama Sebelum Dihapus?';
-      }
-      descEl.innerHTML = isQuotaEmergency
-        ? `Kuota penyimpanan lokal browser penuh. Ditemukan <strong>${entries.length} laporan lama</strong> (${escapeHtml(oldest)} s/d ${escapeHtml(newest)}). Unduh file Laporan Timbang Terima (PDF F4) terlebih dahulu lalu bersihkan cache agar penyimpanan offline tetap berjalan.`
-        : `Ditemukan <strong>${entries.length} laporan timbang terima lama</strong> di cache HP berusia lebih dari ${maxAgeDays} hari (${escapeHtml(oldest)} s/d ${escapeHtml(newest)}). Data cloud tetap aman, dan Anda dapat langsung mengunduh file PDF F4 sebelum cache HP dibersihkan.`;
-      modal.classList.remove('hidden');
     }
 
     async function flushAllPendingOffline(showNotify = false) {
@@ -3126,7 +3098,7 @@
     });
 
     // Pantau pergantian shift otomatis setiap 30 detik (07.30 WIB)
-    let lastKnownToday = getTodayISO();
+    let lastKnownToday = getCurrentDutyDateISO();
     setInterval(() => {
       const currentToday = getCurrentDutyDateISO();
       if (currentToday !== lastKnownToday) {
@@ -3178,7 +3150,7 @@
     // =========================================================================
     function switchUnit(newUnitId) {
       if (!UNITS_CONFIG[newUnitId]) return;
-      const currentDate = getActiveState().tanggal || getTodayISO();
+      const currentDate = getActiveState().tanggal || getCurrentDutyDateISO();
       activeUnitId = newUnitId;
       qrModalUnitId = newUnitId;
       syncUrlParam(newUnitId);
@@ -3241,9 +3213,8 @@
       document.getElementById('progressPercentText').textContent = `${pct}%`;
       document.getElementById('progressBarFill').style.width = `${pct}%`;
 
-      document.getElementById('filterAllCount').textContent = total;
-      document.getElementById('filterProblemCount').textContent = problemCount;
-      document.getElementById('filterUncheckedCount').textContent = uncheckedCount;
+      const unchkEl = document.getElementById('filterUncheckedCount');
+      if (unchkEl) unchkEl.textContent = uncheckedCount;
 
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const active = btn.dataset.filter === currentFilter;
@@ -3251,6 +3222,16 @@
           ? 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-white shadow-xs transition'
           : 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
       });
+
+      const totalCard = document.getElementById('statTotalCard');
+      const goodCard = document.getElementById('statGoodCard');
+      const badCard = document.getElementById('statBadCard');
+      if (totalCard) totalCard.classList.toggle('ring-2', currentFilter === 'all');
+      if (totalCard) totalCard.classList.toggle('ring-slate-700', currentFilter === 'all');
+      if (goodCard) goodCard.classList.toggle('ring-2', currentFilter === 'good');
+      if (goodCard) goodCard.classList.toggle('ring-emerald-600', currentFilter === 'good');
+      if (badCard) badCard.classList.toggle('ring-2', currentFilter === 'problem');
+      if (badCard) badCard.classList.toggle('ring-red-600', currentFilter === 'problem');
     }
 
     // =========================================================================
@@ -3265,6 +3246,7 @@
         const prob = isItemProblematic(item);
         const matchesFilter =
           currentFilter === 'all' ||
+          (currentFilter === 'good' && item.checked && !prob) ||
           (currentFilter === 'problem' && prob) ||
           (currentFilter === 'unchecked' && !item.checked);
 
@@ -3413,12 +3395,12 @@
                     </span>
                     ${statusTagHtml}
                   </div>
-                  <div class="flex items-center gap-2 mt-2 text-[11px]"><span class="text-slate-500 font-semibold">Ubah standar:</span><button type="button" onclick="changeStandardQty(${item.id}, -1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold">−</button><span class="font-mono font-bold">${item.qty}</span><button type="button" onclick="changeStandardQty(${item.id}, 1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold">＋</button></div>
+
                 </div>
               </div>
 
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="openEditEquipmentModal(${item.id})" title="Ubah nama, jumlah, atau satuan" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-2 py-1 rounded-lg">✎</button>
+                <button type="button" onclick="openEditEquipmentModal(${item.id})" title="Ubah nama, jumlah standar, atau satuan" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">Ubah</button>
                 <button type="button" onclick="toggleNoteField(${item.id})" title="Tambah/Edit Keterangan" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 px-2 py-1 rounded-lg">
                   ${showDetailPanel && !prob ? 'Tutup Ket.' : '+ Ket.'}
                 </button>
@@ -3464,6 +3446,11 @@
           </article>
         `;
       }).join('');
+
+      if (!isCurrentShiftEditable()) {
+        container.querySelectorAll('input, textarea, select').forEach(el => { el.readOnly = true; el.disabled = true; });
+        container.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
+      }
     }
 
     // =========================================================================
@@ -3595,23 +3582,6 @@
       item.note = val;
       saveActiveState(false, { itemId: id });
       updateOutputs();
-    };
-
-    window.changeStandardQty = async function(id, delta) {
-      if (!isCurrentShiftEditable()) { showToast('Periode laporan terkunci.'); return; }
-      const item = getActiveState().items.find(x => x.id === id);
-      if (!item) return;
-      item.qty = Math.max(1, Number(item.qty || 1) + delta);
-      if (!item.checked || item.condition === 'baik') {
-        item.goodQty = item.qty;
-        item.badQty = 0;
-      } else {
-        item.badQty = Math.min(item.qty, Math.max(1, Number(item.badQty) || 1));
-        item.goodQty = Math.max(0, item.qty - item.badQty);
-      }
-      try { await saveStandardQty(id, item.qty); showToast('Standar jumlah tersimpan untuk hari berikutnya.'); }
-      catch(e) { showToast(`Tersimpan di HP, cloud gagal: ${e.code || e.message || 'periksa Rules Firebase'}`); }
-      saveActiveState(false, { itemId: id }); updateStatsAndProgress(); renderEquipmentList(); updateOutputs();
     };
 
     let activeConfirmCallback = null;
@@ -3971,20 +3941,31 @@
     }
 
     function updateWaActionAvailability() {
-      const st=getActiveState(), total=st.items.length;
-      const checked=st.items.filter(item=>item.checked).length;
-      const ready=total>0 && checked===total;
-      const btn=document.getElementById('waActionBtn');
-      const label=document.getElementById('waActionLabel');
-      const hint=document.getElementById('waActionHint');
-      if(!btn)return;
-      btn.disabled=!ready;
-      btn.setAttribute('aria-disabled',String(!ready));
-      btn.className=ready
-        ? 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm'
-        : 'w-full py-3 px-4 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-not-allowed';
-      if(label)label.textContent=ready?'Laporan WhatsApp':`Pemeriksaan ${checked}/${total} peralatan`;
-      if(hint)hint.textContent=ready?'Semua peralatan sudah diperiksa. Laporan siap disalin atau dikirim.':`Periksa seluruh peralatan terlebih dahulu (${checked} dari ${total} selesai).`;
+      const st = getActiveState(), total = st.items.length;
+      const checked = st.items.filter(item => item.checked).length;
+      const ready = total > 0 && checked === total;
+      const sendBtn = document.getElementById('sendWaBtn');
+      const copyBtn = document.getElementById('copyWaBtn');
+      const label = document.getElementById('waActionLabel');
+      const hint = document.getElementById('waActionHint');
+      if (sendBtn) {
+        sendBtn.disabled = !ready;
+        sendBtn.setAttribute('aria-disabled', String(!ready));
+        sendBtn.className = ready
+          ? 'w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition'
+          : 'w-full py-3.5 px-4 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-not-allowed transition';
+      }
+      if (copyBtn) {
+        copyBtn.disabled = !ready;
+        copyBtn.setAttribute('aria-disabled', String(!ready));
+        copyBtn.className = ready
+          ? 'w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-2 transition'
+          : 'w-full py-3.5 px-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed transition';
+      }
+      if (label) label.textContent = ready ? 'Kirim ke WhatsApp' : `Selesai ${checked}/${total} alat`;
+      if (hint) hint.textContent = ready
+        ? 'Semua peralatan sudah diperiksa. Siap dikirim ke grup WhatsApp.'
+        : `Periksa semua peralatan dulu (${checked} dari ${total} selesai).`;
     }
 
     // =========================================================================
@@ -4250,9 +4231,37 @@
       }
     }
 
-    function setupSignaturePad(canvasId, clearId, stateKey) {
+    function setupSignaturePad(canvasId, clearId, stateKey, toggleId) {
       const canvas = document.getElementById(canvasId);
+      const toggleBtn = toggleId ? document.getElementById(toggleId) : null;
       const ctx = canvas.getContext('2d');
+      let signingUnlocked = false;
+      const syncSignLockUI = () => {
+        canvas.classList.toggle('touch-none', signingUnlocked);
+        canvas.classList.toggle('touch-pan-y', !signingUnlocked);
+        canvas.classList.toggle('border-red-400', signingUnlocked);
+        canvas.classList.toggle('ring-2', signingUnlocked);
+        canvas.classList.toggle('ring-red-200', signingUnlocked);
+        if (toggleBtn) {
+          toggleBtn.textContent = signingUnlocked ? 'Selesai TTD' : 'Mulai TTD';
+          toggleBtn.className = signingUnlocked
+            ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg border border-red-600 bg-red-600 text-white'
+            : 'text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700';
+        }
+      };
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          if (!isCurrentShiftEditable()) { showToast('Periode laporan terkunci.'); return; }
+          signingUnlocked = !signingUnlocked;
+          syncSignLockUI();
+          if (signingUnlocked) showToast('Area TTD aktif. Klik Selesai TTD setelah selesai.');
+        });
+      }
+      canvas._setSigningUnlocked = (val) => {
+        signingUnlocked = !!val;
+        syncSignLockUI();
+      };
+      syncSignLockUI();
       const applyStrokeStyle = () => {
         ctx.strokeStyle = '#111827';
         ctx.lineWidth = 3.5;
@@ -4285,7 +4294,7 @@
       };
 
       canvas.addEventListener('pointerdown', e => {
-        if (!isCurrentShiftEditable()) return;
+        if (!isCurrentShiftEditable() || !signingUnlocked) return;
         drawing = true;
         canvas.setPointerCapture(e.pointerId);
         applyStrokeStyle();
@@ -4751,12 +4760,19 @@
       // Penguncian sisi aplikasi: periode selain shift aktif hanya dapat dibaca.
       const isAllowedWhileLocked = el => !!(
         el.closest('#inputTanggal') ||
+        el.closest('#toggleMetaBtn') ||
+        el.closest('#statTotalCard') ||
+        el.closest('#statGoodCard') ||
+        el.closest('#statBadCard') ||
         el.closest('#searchInput') ||
         el.closest('#clearSearchBtn') ||
         el.closest('.filter-btn') ||
         el.closest('#resetFilterBtn') ||
         el.closest('#unitSelector') ||
         el.closest('#openQrModalBtn') ||
+        el.closest('#waActionBtn') ||
+        el.closest('#waActionModal') ||
+        el.closest('#closeWaModalBtn') ||
         el.closest('#copyWaBtn') ||
         el.closest('#sendWaBtn') ||
         el.closest('#downloadReportBtn') ||
@@ -4764,8 +4780,7 @@
         el.closest('#downloadFormat') ||
         el.closest('#printMonth') ||
         el.closest('#monthlyMode') ||
-        el.closest('#qrModal') ||
-        el.closest('#exportJsonBackupBtn')
+        el.closest('#qrModal')
       );
       ['click','input','change'].forEach(evt => document.addEventListener(evt, e => {
         if (isCurrentShiftEditable() || isAllowedWhileLocked(e.target)) return;
@@ -4777,24 +4792,8 @@
       }, true));
 
       // Tunggu Anonymous Auth selesai dulu sebelum membaca Firestore agar tidak kena permission-denied
-      // Pasang listener tombol modal pemberitahuan pruning cache lokal
-      const closePruneModal = (dismissSession = true) => {
-        if (dismissSession) pruneModalDismissedThisSession = true;
-        document.getElementById('pruneNoticeModal')?.classList.add('hidden');
-      };
-      document.getElementById('closePruneModalBtn')?.addEventListener('click', () => closePruneModal(true));
-      document.getElementById('pruneLaterBtn')?.addEventListener('click', () => closePruneModal(true));
-      document.getElementById('pruneDownloadAndCleanBtn')?.addEventListener('click', () => {
-        const list = pendingPruneEntries.slice();
-        closePruneModal(false);
-        downloadPruneArchiveAndClean(list, true);
-      });
-      document.getElementById('pruneCleanOnlyBtn')?.addEventListener('click', () => {
-        const list = pendingPruneEntries.slice();
-        closePruneModal(false);
-        downloadPruneArchiveAndClean(list, false);
-      });
-      setTimeout(() => pruneOldLocalStorage(35, false), 1500);
+      // Bersihkan cache lokal lama (>30 hari yang sudah tersinkron) secara otomatis di latar belakang
+      pruneOldLocalStorage(30);
 
       authReadyPromise
         .then(() => flushAllPendingOffline(false))
@@ -4814,7 +4813,7 @@
 
       // Input Tanggal -> muat/sinkronkan data sesuai tanggal yang dipilih
       document.getElementById('inputTanggal').addEventListener('change', (e) => {
-        const selectedDate = e.target.value || getTodayISO();
+        const selectedDate = e.target.value || getCurrentDutyDateISO();
         listenDailyData(activeUnitId, selectedDate);
       });
 
@@ -4847,8 +4846,8 @@
       };
       bindMeta('karuNaikNama', 'karuNaikNama');
       bindMeta('karuLepasNama', 'karuLepasNama');
-      setupSignaturePad('karuNaikSignature','clearKaruNaikSignature','tandaTanganNaik');
-      setupSignaturePad('karuLepasSignature','clearKaruLepasSignature','tandaTanganLepas');
+      setupSignaturePad('karuNaikSignature','clearKaruNaikSignature','tandaTanganNaik','toggleKaruNaikSignature');
+      setupSignaturePad('karuLepasSignature','clearKaruLepasSignature','tandaTanganLepas','toggleKaruLepasSignature');
 
       document.getElementById('generalRemarks').addEventListener('input', e => {
         if (!isCurrentShiftEditable()) return;
@@ -4958,9 +4957,20 @@
         renderEquipmentList();
       });
 
+      const applyStatFilter = (filterVal) => {
+        currentFilter = filterVal;
+        updateStatsAndProgress();
+        renderEquipmentList();
+        const targetEl = document.getElementById('equipmentList') || document.getElementById('equipmentTools');
+        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      document.getElementById('statTotalCard')?.addEventListener('click', () => applyStatFilter('all'));
+      document.getElementById('statGoodCard')?.addEventListener('click', () => applyStatFilter('good'));
+      document.getElementById('statBadCard')?.addEventListener('click', () => applyStatFilter('problem'));
+
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          currentFilter = btn.dataset.filter;
+          currentFilter = currentFilter === btn.dataset.filter ? 'all' : btn.dataset.filter;
           updateStatsAndProgress();
           renderEquipmentList();
         });
@@ -5086,16 +5096,16 @@
         img.src = svgUrl;
       });
 
-      // Satu tombol WhatsApp membuka pilihan salin atau kirim.
-      const waModal = document.getElementById('waActionModal');
-      document.getElementById('waActionBtn').addEventListener('click', () => {
-        if(document.getElementById('waActionBtn').disabled){showToast('Periksa semua peralatan sebelum mengirim laporan WhatsApp.');return;}
-        waModal.classList.remove('hidden');
+      // Tombol WhatsApp langsung tanpa modal perantara
+      document.getElementById('copyWaBtn')?.addEventListener('click', () => {
+        if (document.getElementById('copyWaBtn').disabled) { showToast('Periksa semua peralatan dulu.'); return; }
+        copyTextSafe(generateWhatsAppText(), 'Laporan WA berhasil disalin!');
       });
-      document.getElementById('closeWaActionModal').addEventListener('click', () => waModal.classList.add('hidden'));
-      waModal.addEventListener('click', e => { if (e.target === waModal) waModal.classList.add('hidden'); });
-      document.getElementById('copyWaBtn').addEventListener('click', () => { copyTextSafe(generateWhatsAppText(), 'Laporan WA berhasil disalin!'); waModal.classList.add('hidden'); });
-      document.getElementById('sendWaBtn').addEventListener('click', () => { const encoded=encodeURIComponent(generateWhatsAppText()); window.open(`https://api.whatsapp.com/send?text=${encoded}`,'_blank','noopener,noreferrer'); waModal.classList.add('hidden'); });
+      document.getElementById('sendWaBtn')?.addEventListener('click', () => {
+        if (document.getElementById('sendWaBtn').disabled) { showToast('Periksa semua peralatan dulu.'); return; }
+        const encoded = encodeURIComponent(generateWhatsAppText());
+        window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank', 'noopener,noreferrer');
+      });
 
       document.getElementById('printMonth').value = getCurrentDutyDateISO().slice(0, 7);
       const scopeEl = document.getElementById('downloadScope'), formatEl = document.getElementById('downloadFormat');
@@ -5116,19 +5126,13 @@
       let previewHistoryOpen = false;
       let previewCloseTimer = null;
 
-      function closeReportPreview(fromBackNavigation = false) {
-        // Jika ditutup melalui tombol X/Kembali, gunakan satu langkah history.
-        // Event popstate kemudian menjalankan animasi tutup yang sama.
-        if (!fromBackNavigation && previewHistoryOpen) {
-          try {
-            history.back();
-            return;
-          } catch (error) {
-            console.warn('Riwayat preview tidak dapat ditutup:', error);
-          }
-        }
-
+      function closeReportPreview(fromPopstate = false) {
+        const wasOpen = previewHistoryOpen || !reportPreviewModal.classList.contains('hidden');
         previewHistoryOpen = false;
+        if (!fromPopstate && wasOpen && portalScreenHistoryDepth > 0 && history.state && history.state.portalModal === 'reportPreview') {
+          suppressPortalPopstate = true;
+          try { history.back(); } catch (e) { suppressPortalPopstate = false; }
+        }
         reportPreviewModal.classList.remove('is-visible');
         reportPreviewModal.classList.add('is-closing');
 
@@ -5152,15 +5156,8 @@
         pendingReportExport = exportJob;
         previewViewport.scrollTop = 0;
 
-        // Satu entri history khusus agar Back pertama menutup preview,
-        // bukan meninggalkan webapp.
-        try {
-          history.pushState({ eCeklisOverlay: 'reportPreview' }, '', location.href);
-          previewHistoryOpen = true;
-        } catch (error) {
-          previewHistoryOpen = false;
-          console.warn('History preview tidak tersedia:', error);
-        }
+        previewHistoryOpen = true;
+        if (typeof pushPortalHistoryState === 'function') pushPortalHistoryState({ portalModal: 'reportPreview' }, 'preview-laporan');
 
         reportPreviewModal.classList.remove('hidden', 'is-closing');
         reportPreviewModal.classList.remove('is-visible');
@@ -5239,75 +5236,6 @@
         } catch (e) {
           showToast(`Tersimpan di HP, sinkron master tertunda.`);
         }
-      });
-
-      // Cadangan & Pemulihan Data JSON
-      document.getElementById('exportJsonBackupBtn')?.addEventListener('click', () => {
-        const st = getActiveState();
-        const backup = {
-          app: 'Portal_Damkar_Cempaka_Putih_Barat',
-          exportedAt: new Date().toISOString(),
-          unitId: activeUnitId,
-          tanggal: st.tanggal,
-          state: st,
-          master: getMasterData(activeUnitId)
-        };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Backup_Damkar_${activeUnitId}_${st.tanggal}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Cadangan JSON berhasil diunduh.');
-      });
-
-      const importJsonInput = document.getElementById('importJsonBackupInput');
-      document.getElementById('importJsonBackupBtn')?.addEventListener('click', () => {
-        if (!isCurrentShiftEditable()) { showToast('Pemulihan hanya dapat dilakukan pada periode piket aktif.'); return; }
-        importJsonInput?.click();
-      });
-
-      importJsonInput?.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || ''));
-            if (!parsed || !parsed.state || !Array.isArray(parsed.state.items)) {
-              showToast('Format file cadangan JSON tidak valid.');
-              return;
-            }
-            openConfirmModal(
-              'Pulihkan Data dari Cadangan JSON?',
-              `Data ceklis unit <strong>${escapeHtml(activeUnitId)}</strong> pada tanggal aktif akan diganti dengan isi file cadangan (${escapeHtml(parsed.tanggal || 'tanpa tanggal')}).`,
-              'Ya, Pulihkan',
-              () => {
-                const activeDate = getActiveState().tanggal;
-                const restored = { ...parsed.state, tanggal: activeDate, regu: getGroupForDutyDate(activeDate) };
-                if (parsed.master) applyMasterData(activeUnitId, parsed.master);
-                unitStates[activeUnitId] = restored;
-                saveActiveState(true, { allItems: true });
-                renderHeaderAndMeta();
-                updateStatsAndProgress();
-                renderEquipmentList();
-                renderExtraNotes();
-                document.getElementById('karuNaikSignature')?._restore?.();
-                document.getElementById('karuLepasSignature')?._restore?.();
-                updateOutputs();
-                showToast('Data berhasil dipulihkan dari cadangan JSON.');
-              }
-            );
-          } catch (err) {
-            showToast('Gagal membaca file JSON.');
-          } finally {
-            importJsonInput.value = '';
-          }
-        };
-        reader.readAsText(file);
       });
 
       function warnIfDailyIncomplete() {
@@ -5403,16 +5331,32 @@
         navTargets.forEach(target => navObserver.observe(target));
       }
 
-      // Navigasi Back bertingkat:
-      // 1) Tutup overlay/preview yang sedang terbuka.
-      // 2) Jika sedang di bawah, kembali ke Dashboard dengan scroll halus.
-      // 3) Di Dashboard, tampilkan toast; Back kedua dalam 2 detik keluar.
-      const backToTopState = { eCeklisBackGuard: true };
+      // Navigasi Back adaptif berbasis gestur pengguna (Chrome Android History Intervention safe):
+      // 1) Pasang base state awal & aktifkan exit guard pada interaksi pertama agar tidak dilewati Chrome.
+      // 2) Setiap buka menu/modal membuat entri history asli sehingga Back selalu kembali 1 langkah.
       try {
-        history.pushState(backToTopState, '', location.href);
-      } catch (error) {
-        console.warn('Riwayat navigasi tidak dapat disiapkan:', error);
-      }
+        const cleanBase = window.location.pathname + window.location.search;
+        history.replaceState({ portalBase: true }, '', cleanBase);
+      } catch (e) {}
+
+      let exitGuardArmed = false;
+      const armExitGuardOnce = () => {
+        if (exitGuardArmed) return;
+        exitGuardArmed = true;
+        try {
+          if (!activePortalScreen && (!history.state || history.state.portalBase)) {
+            history.pushState({ portalHomeGuard: true }, '', window.location.pathname + window.location.search + '#home');
+            portalScreenHistoryDepth++;
+          }
+        } catch (e) {}
+      };
+      document.addEventListener('pointerdown', armExitGuardOnce, { once: true, passive: true });
+
+      // Tambah entri history saat modal QR / WA dibuka dari klik pengguna
+      document.getElementById('openQrModalBtn')?.addEventListener('click', () => {
+        pushPortalHistoryState({ portalModal: 'qrModal' }, 'qr-unit');
+      });
+
 
       let lastBackPressAt = 0;
       let backExitToastTimer = null;
@@ -5434,70 +5378,50 @@
       }
 
       window.addEventListener('popstate', () => {
-        const repushGuard = () => {
-          try { history.pushState(backToTopState, '', location.href); } catch (e) {}
-        };
+        if (portalScreenHistoryDepth > 0) portalScreenHistoryDepth--;
+
+        if (suppressPortalPopstate) {
+          suppressPortalPopstate = false;
+          return;
+        }
 
         // Prioritas 1: Tutup modal/overlay yang sedang terbuka
+        if (previewHistoryOpen || !reportPreviewModal.classList.contains('hidden')) {
+          closeReportPreview(true);
+          lastBackPressAt = 0; hideBackExitToast(); return;
+        }
         const calModal = document.getElementById('calendarReportModal');
         if (calModal && !calModal.classList.contains('hidden') && calModal.style.display !== 'none') {
-          if (typeof closeCalendarReportModal === 'function') closeCalendarReportModal();
-          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
+          if (typeof closeCalendarReportModal === 'function') closeCalendarReportModal(true);
+          lastBackPressAt = 0; hideBackExitToast(); return;
         }
         const qrM = document.getElementById('qrModal');
         if (qrM && !qrM.classList.contains('hidden')) {
           qrM.classList.add('hidden');
-          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
+          lastBackPressAt = 0; hideBackExitToast(); return;
         }
-        const waM = document.getElementById('waActionModal');
-        if (waM && !waM.classList.contains('hidden')) {
-          waM.classList.add('hidden');
-          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
-        }
-        const pruneM = document.getElementById('pruneNoticeModal');
-        if (pruneM && !pruneM.classList.contains('hidden')) {
-          pruneM.classList.add('hidden');
-          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
-        }
+
         const editM = document.getElementById('editEquipmentModal');
         if (editM && !editM.classList.contains('hidden')) {
           editM.classList.add('hidden');
-          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
+          lastBackPressAt = 0; hideBackExitToast(); return;
         }
         const confM = document.getElementById('confirmModal');
         if (confM && !confM.classList.contains('hidden')) {
           confM.classList.add('hidden');
-          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
-        }
-        if (previewHistoryOpen || !reportPreviewModal.classList.contains('hidden')) {
-          closeReportPreview(true);
-          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
+          lastBackPressAt = 0; hideBackExitToast(); return;
         }
 
-        // Prioritas 2: Jika di dalam layar E-Ceklis dan sudah digulir ke bawah, kembali ke atas dulu
-        if (typeof activePortalScreen !== 'undefined' && activePortalScreen === 'report-screen') {
-          const reportScroll = document.getElementById('report-app-scroll');
-          const currentY = (reportScroll && reportScroll.scrollTop) || 0;
-          if (currentY > 8) {
-            lastBackPressAt = 0;
-            hideBackExitToast();
-            reportScroll.scrollTo({ top: 0, behavior: 'smooth' });
-            repushGuard();
-            return;
-          }
-        }
-
-        // Prioritas 3: Jika sedang di sub-layar portal (Kalender / E-Ceklis), kembali ke Beranda
+        // Prioritas 2: Jika sedang di sub-layar portal (Kalender / E-Ceklis), kembali ke layar sebelumnya atau Beranda
         if (typeof activePortalScreen !== 'undefined' && activePortalScreen) {
-          if (typeof showPortalHome === 'function') showPortalHome();
-          if (typeof portalScreenHistory !== 'undefined') portalScreenHistory = false;
+          if (typeof closeScreen === 'function') closeScreen(activePortalScreen, { fromPopstate: true });
+          else if (typeof showPortalHome === 'function') showPortalHome();
           lastBackPressAt = 0;
           hideBackExitToast();
-          repushGuard();
           return;
         }
 
-        // Prioritas 4: Di Beranda, tekan Back 2x dalam 2 detik untuk keluar
+        // Prioritas 3: Di Beranda, tekan Back 2x dalam 2 detik untuk keluar
         const now = Date.now();
         if (lastBackPressAt && (now - lastBackPressAt) <= 2000) {
           lastBackPressAt = 0;
@@ -5507,7 +5431,7 @@
 
         lastBackPressAt = now;
         showBackExitToast();
-        repushGuard();
+        pushPortalHistoryState({ portalHomeGuard: true }, 'home');
       });
 
     });
@@ -5548,42 +5472,19 @@
 
 <script id="portal-today-shift">
 (function () {
-  const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  const anchor = Date.UTC(2026, 10, 15); // 15 November 2026 = Group A
-
-  function getDutyISO() {
-    if (typeof getCurrentDutyDateISO === 'function') return getCurrentDutyDateISO();
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).formatToParts(new Date());
-    const v = Object.fromEntries(parts.map(x => [x.type, x.value]));
-    const base = new Date(Date.UTC(Number(v.year), Number(v.month) - 1, Number(v.day)));
-    if (Number(v.hour) < 7 || (Number(v.hour) === 7 && Number(v.minute) < 30)) {
-      base.setUTCDate(base.getUTCDate() - 1);
-    }
-    return base.toISOString().slice(0, 10);
-  }
-
   function updatePortalTodayShift() {
-    const iso = getDutyISO();
-    const [y, m, d] = iso.split('-').map(Number);
-    const utcDate = Date.UTC(y, m - 1, d);
-    const diff = Math.round((utcDate - anchor) / 86400000);
-    const idx = ((diff % 3) + 3) % 3;
-    const group = ['A', 'B', 'C'][idx];
-    const dayName = days[new Date(utcDate).getUTCDay()];
-    const dateText = `${d} ${months[m - 1]} ${y}`;
+    const iso = getCurrentDutyDateISO();
+    const groupLabel = getGroupForDutyDate(iso);
+    const groupLetter = groupLabel.replace(/^Group\s+/i, '');
 
     const dayEl = document.getElementById('portalTodayName');
     const dateEl = document.getElementById('portalTodayDate');
     const groupEl = document.getElementById('portalTodayGroup');
     const captionEl = document.getElementById('portalShiftCaption');
-    if (dayEl) dayEl.textContent = dayName;
-    if (dateEl) dateEl.textContent = dateText;
-    if (groupEl) groupEl.textContent = group;
-    if (captionEl) captionEl.textContent = `Group ${group} bertugas (piket 07.30 WIB)`;
+    if (dayEl) dayEl.textContent = getIndonesianDayName(iso);
+    if (dateEl) dateEl.textContent = formatIndonesianDate(iso);
+    if (groupEl) groupEl.textContent = groupLetter;
+    if (captionEl) captionEl.textContent = `${groupLabel} bertugas (piket 07.30 WIB)`;
   }
 
   updatePortalTodayShift();
