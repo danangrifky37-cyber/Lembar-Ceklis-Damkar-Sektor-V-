@@ -2183,7 +2183,9 @@
     window.changeCalendarMonth = changeCalendarMonth;
     window.goCalendarToday = goCalendarToday;
     let calendarModalUnsubscribe = null;
+    let calendarModalRequestToken = 0;
     function closeCalendarReportModal(fromPopstate = false) {
+      calendarModalRequestToken++;
       const modal = document.getElementById('calendarReportModal');
       const wasOpen = modal && !modal.classList.contains('hidden') && modal.style.display !== 'none';
       if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
@@ -2269,6 +2271,24 @@
       }).join('');
       host.innerHTML = `<div class="mx-auto w-full max-w-2xl">${cards}</div>`;
     }
+    function getLocalCalendarDailyDocs(iso) {
+      if (typeof UNITS_CONFIG === 'undefined') return [];
+      const prefix = (typeof STORAGE_PREFIX !== 'undefined') ? STORAGE_PREFIX : 'gulkarmat_sektor5_cloud_v2_';
+      const docs = [];
+      Object.keys(UNITS_CONFIG).forEach(unitId => {
+        const docId = (typeof getDailyDocId === 'function') ? getDailyDocId(unitId, iso) : `${iso}_${unitId}`;
+        try {
+          const raw = localStorage.getItem(prefix + docId);
+          if (!raw) return;
+          const payload = JSON.parse(raw);
+          if (payload && Array.isArray(payload.items)) {
+            docs.push({ data: () => ({ unit_id: unitId, tanggal: iso, payload }) });
+          }
+        } catch (e) {}
+      });
+      return docs;
+    }
+
     function selectCalendarDate(iso) {
       selectedCalendarDate = iso;
       selectedCalendarYear = Number(iso.slice(0,4));
@@ -2282,18 +2302,98 @@
       document.body.style.overflow = 'hidden';
       if (typeof pushPortalHistoryState === 'function') pushPortalHistoryState({ portalModal: 'calendarReportModal' }, 'calendar-detail');
       if (calendarModalUnsubscribe) { calendarModalUnsubscribe(); calendarModalUnsubscribe = null; }
+      const requestToken = ++calendarModalRequestToken;
       if (host) host.innerHTML = `<div class="mx-auto max-w-xl rounded-xl bg-white p-5 text-sm text-slate-600 shadow-sm">Mengambil preview laporan dari cloud...</div>`;
       if (typeof db === 'undefined' || !db) {
-        if (host) host.innerHTML = `<div class="rounded-xl bg-white p-4 text-sm text-amber-700">Koneksi database belum siap.</div>`;
+        const localDocs = getLocalCalendarDailyDocs(iso);
+        if (localDocs.length) {
+          renderCalendarDailyReports({ docs: localDocs });
+        } else if (host) {
+          host.innerHTML = `<div class="rounded-xl bg-white p-4 text-sm text-amber-700">Koneksi database belum siap.</div>`;
+        }
         return;
       }
       try {
-        const ready = (typeof authReadyPromise !== 'undefined') ? authReadyPromise : Promise.resolve();
+        const ready = (typeof ensureSignedIn === 'function')
+          ? ensureSignedIn()
+          : ((typeof authReadyPromise !== 'undefined') ? authReadyPromise : Promise.resolve());
         ready.then(() => {
-          calendarModalUnsubscribe = db.collection('ceklis_harian').where('tanggal','==',iso).onSnapshot(
-            snap => renderCalendarDailyReports(snap),
-            err => { console.error('Gagal memuat laporan kalender:',err); if(host) host.innerHTML = `<div class="rounded-xl bg-white p-4 text-sm text-red-700">Data laporan gagal dimuat (${escapeHtml(err.code || 'koneksi')}).</div>`; }
-          );
+          if (requestToken !== calendarModalRequestToken) return;
+          const unitIds = (typeof UNITS_CONFIG !== 'undefined') ? Object.keys(UNITS_CONFIG) : ['B9006PHA', 'B9636PHA', 'B9583PHA'];
+          const unitResults = {};
+          const unitErrors = {};
+          const unsubs = [];
+
+          const flushPreview = () => {
+            if (requestToken !== calendarModalRequestToken) return;
+            const resolvedCount = Object.keys(unitResults).length + Object.keys(unitErrors).length;
+            if (resolvedCount < unitIds.length && Object.keys(unitResults).length === 0) return;
+
+            const docs = [];
+            const prefix = (typeof STORAGE_PREFIX !== 'undefined') ? STORAGE_PREFIX : 'gulkarmat_sektor5_cloud_v2_';
+            unitIds.forEach(unitId => {
+              const doc = unitResults[unitId];
+              if (doc && doc.exists && doc.data()) {
+                docs.push(doc);
+                return;
+              }
+              try {
+                const docId = (typeof getDailyDocId === 'function') ? getDailyDocId(unitId, iso) : `${iso}_${unitId}`;
+                const raw = localStorage.getItem(prefix + docId);
+                if (raw) {
+                  const payload = JSON.parse(raw);
+                  if (payload && Array.isArray(payload.items)) {
+                    docs.push({ data: () => ({ unit_id: unitId, tanggal: iso, payload }) });
+                  }
+                }
+              } catch (e) {}
+            });
+
+            if (docs.length > 0) {
+              renderCalendarDailyReports({ docs });
+              return;
+            }
+
+            if (resolvedCount < unitIds.length) return;
+
+            const errorCodes = Object.values(unitErrors).map(e => e && e.code).filter(Boolean);
+            if (errorCodes.length === unitIds.length) {
+              const firstCode = errorCodes[0] || 'koneksi';
+              const unitBtns = (typeof UNITS_CONFIG !== 'undefined' ? Object.values(UNITS_CONFIG) : []).map(u =>
+                `<button type="button" onclick="openReportFromCalendar('${escapeHtml(u.id)}', '${escapeHtml(iso)}')" class="w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800">Buka Lembar E-Ceklis &bull; ${escapeHtml(u.tnkb || u.id)}</button>`
+              ).join('');
+              if (host) {
+                host.innerHTML = `<div class="mx-auto max-w-xl rounded-2xl border border-red-200 bg-white p-4 text-center shadow-sm space-y-2.5">
+                  <p class="font-bold text-red-700 text-sm">Data laporan cloud gagal dimuat (${escapeHtml(firstCode)})</p>
+                  <p class="text-xs text-slate-600">Pastikan aturan Firestore mengizinkan akses baca dokumen dan login anonim aktif, atau buka langsung lembar unit di bawah:</p>
+                  ${unitBtns ? `<div class="pt-1 space-y-1.5">${unitBtns}</div>` : ''}
+                </div>`;
+              }
+            } else {
+              renderCalendarDailyReports({ docs: [] });
+            }
+          };
+
+          unitIds.forEach(unitId => {
+            const docId = (typeof getDailyDocId === 'function') ? getDailyDocId(unitId, iso) : `${iso}_${unitId}`;
+            const unsub = db.collection('ceklis_harian').doc(docId).onSnapshot(
+              doc => {
+                delete unitErrors[unitId];
+                unitResults[unitId] = doc;
+                flushPreview();
+              },
+              err => {
+                console.error(`Gagal memuat laporan kalender (${docId}):`, err);
+                unitErrors[unitId] = err;
+                flushPreview();
+              }
+            );
+            unsubs.push(unsub);
+          });
+
+          calendarModalUnsubscribe = () => {
+            unsubs.forEach(fn => { try { fn(); } catch (e) {} });
+          };
         });
       } catch (err) {
         console.error(err);
@@ -4675,12 +4775,28 @@
       const start = ym + '-01';
       const lastDay = new Date(y, m, 0).getDate();
       const end = `${ym}-${String(lastDay).padStart(2, '0')}`;
-      const snap = await db.collection('ceklis_harian').where('tanggal', '>=', start).where('tanggal', '<=', end).get();
-      return snap.docs
-        .map(d => d.data())
-        .filter(x => x.unit_id === activeUnitId && x.payload && x.record_type !== 'master')
-        .map(x => x.payload)
-        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      try {
+        const snap = await db.collection('ceklis_harian').where('tanggal', '>=', start).where('tanggal', '<=', end).get();
+        return snap.docs
+          .map(d => d.data())
+          .filter(x => x.unit_id === activeUnitId && x.payload && x.record_type !== 'master')
+          .map(x => x.payload)
+          .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      } catch (err) {
+        if (!err || err.code !== 'permission-denied') throw err;
+        const dates = Array.from({ length: lastDay }, (_, idx) => `${ym}-${String(idx + 1).padStart(2, '0')}`);
+        const docs = await Promise.all(
+          dates.map(tgl =>
+            db.collection('ceklis_harian').doc(getDailyDocId(activeUnitId, tgl)).get().catch(() => null)
+          )
+        );
+        return docs
+          .filter(d => d && d.exists)
+          .map(d => d.data())
+          .filter(x => x && x.unit_id === activeUnitId && x.payload && x.record_type !== 'master')
+          .map(x => x.payload)
+          .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      }
     }
 
     function monthTitle(ym) {
