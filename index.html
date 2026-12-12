@@ -2237,10 +2237,13 @@
         return;
       }
       try {
-        calendarModalUnsubscribe = db.collection('ceklis_harian').where('tanggal','==',iso).onSnapshot(
-          snap => renderCalendarDailyReports(snap),
-          err => { console.error('Gagal memuat laporan kalender:',err); if(host) host.innerHTML = `<div class="rounded-xl bg-white p-4 text-sm text-red-700">Data laporan gagal dimuat (${escapeHtml(err.code || 'koneksi')}).</div>`; }
-        );
+        const ready = (typeof authReadyPromise !== 'undefined') ? authReadyPromise : Promise.resolve();
+        ready.then(() => {
+          calendarModalUnsubscribe = db.collection('ceklis_harian').where('tanggal','==',iso).onSnapshot(
+            snap => renderCalendarDailyReports(snap),
+            err => { console.error('Gagal memuat laporan kalender:',err); if(host) host.innerHTML = `<div class="rounded-xl bg-white p-4 text-sm text-red-700">Data laporan gagal dimuat (${escapeHtml(err.code || 'koneksi')}).</div>`; }
+          );
+        });
       } catch (err) {
         console.error(err);
         if (host) host.innerHTML = `<div class="rounded-xl bg-white p-4 text-sm text-red-700">Tidak dapat menghubungkan data laporan.</div>`;
@@ -2282,6 +2285,7 @@
     };
 
     let db = null;
+    let authReadyPromise = Promise.resolve(null);
     if (typeof firebase !== 'undefined' && typeof firebase.initializeApp === 'function') {
       try {
         if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -2289,7 +2293,21 @@
         if (typeof firebase.auth === 'function') {
           try {
             const auth = firebase.auth();
-            if (!auth.currentUser) auth.signInAnonymously().catch(() => {});
+            authReadyPromise = new Promise((resolve) => {
+              let settled = false;
+              const done = (u) => { if (!settled) { settled = true; resolve(u || null); } };
+              const unsub = auth.onAuthStateChanged((user) => {
+                if (user) { unsub(); done(user); }
+              });
+              if (auth.currentUser) {
+                unsub(); done(auth.currentUser);
+              } else {
+                auth.signInAnonymously()
+                  .then((cred) => { unsub(); done(cred && cred.user); })
+                  .catch((authErr) => { unsub(); console.warn('Anonymous auth gagal:', authErr); done(null); });
+              }
+              setTimeout(() => { unsub(); done(auth.currentUser); }, 4000);
+            });
           } catch (authErr) {}
         }
       } catch (e) {
@@ -2903,7 +2921,7 @@
         },
         (error) => {
           console.error('Firestore listener error:', error);
-          setSyncBadge('offline', 'Mode Offline (Cek Rules/Sinyal)');
+          setSyncBadge('offline', `Mode Offline (${error && error.code ? error.code : 'Cek Rules/Sinyal'})`);
           isRemoteUpdate = false;
         }
       );
@@ -4558,8 +4576,10 @@
         }
       }, true));
 
-      // Mulai sinkronisasi harian real-time Firebase untuk hari ini
-      Promise.all(Object.keys(UNITS_CONFIG).map(loadStandardOverrides)).then(() => listenDailyData(activeUnitId, getCurrentDutyDateISO()));
+      // Tunggu Anonymous Auth selesai dulu sebelum membaca Firestore agar tidak kena permission-denied
+      authReadyPromise
+        .then(() => Promise.all(Object.keys(UNITS_CONFIG).map(loadStandardOverrides)))
+        .then(() => listenDailyData(activeUnitId, getCurrentDutyDateISO()));
 
       // Pemilih Multi-Unit
       document.getElementById('unitSelector').addEventListener('change', (e) => {
