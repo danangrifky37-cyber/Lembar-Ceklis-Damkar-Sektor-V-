@@ -1894,6 +1894,22 @@
     let previousPortalScreen = null;
     let portalScreenHistoryDepth = 0;
     let suppressPortalPopstate = false;
+    let suppressPopstateTimer = null;
+
+    function popPortalHistorySilently() {
+      if (portalScreenHistoryDepth <= 0) return;
+      suppressPortalPopstate = true;
+      if (suppressPopstateTimer) clearTimeout(suppressPopstateTimer);
+      suppressPopstateTimer = setTimeout(() => {
+        suppressPortalPopstate = false;
+        suppressPopstateTimer = null;
+      }, 350);
+      try {
+        history.back();
+      } catch (e) {
+        suppressPortalPopstate = false;
+      }
+    }
 
     function pushPortalHistoryState(stateObj, hashSuffix = '') {
       try {
@@ -2023,21 +2039,42 @@
     }
 
     function closeScreen(targetScreenId, opts = {}) {
-      if (!opts.fromPopstate && portalScreenHistoryDepth > 0) {
+      // 1. Flush perubahan terakhir sebelum meninggalkan Laporan Unit agar tidak ada data hilang
+      if (targetScreenId === 'report-screen') {
         try {
-          history.back();
-          return;
+          if (typeof syncTimer !== 'undefined' && syncTimer) {
+            clearTimeout(syncTimer);
+            syncTimer = null;
+          }
+          if (typeof flushAllPendingOffline === 'function' && typeof isCurrentShiftEditable === 'function' && isCurrentShiftEditable()) {
+            flushAllPendingOffline(false);
+          }
         } catch (e) {}
       }
 
+      // 2. Pastikan keyboard/fokus & scroll body bersih
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      document.body.style.overflow = '';
+
+      // 3. Langsung transisikan UI tanpa menunggu event popstate (1x tap selalu berhasil)
       const returnTo = previousPortalScreen;
       previousPortalScreen = null;
       if (returnTo && returnTo !== targetScreenId) {
         activePortalScreen = null;
         openScreen(returnTo, { skipPush: true, fromPopstate: true, preserveScroll: true });
-        return;
+      } else {
+        showPortalHome();
       }
-      showPortalHome();
+
+      // 4. Sinkronkan history stack secara senyap jika dipicu dari klik tombol "< Kembali"
+      if (!opts.fromPopstate && portalScreenHistoryDepth > 0) {
+        const st = history.state || {};
+        if (st.portalScreen === targetScreenId || st.portalModal) {
+          popPortalHistorySilently();
+        }
+      }
     }
 
     // Navigasi tombol Back Android/browser dikelola terpusat pada handler popstate terpadu.
@@ -2223,8 +2260,7 @@
       document.body.style.overflow = '';
       if (calendarModalUnsubscribe) { calendarModalUnsubscribe(); calendarModalUnsubscribe = null; }
       if (!fromPopstate && wasOpen && typeof portalScreenHistoryDepth !== 'undefined' && portalScreenHistoryDepth > 0 && history.state && history.state.portalModal === 'calendarReportModal') {
-        suppressPortalPopstate = true;
-        try { history.back(); } catch (e) { suppressPortalPopstate = false; }
+        popPortalHistorySilently();
       }
     }
     window.closeCalendarReportModal = closeCalendarReportModal;
@@ -3420,7 +3456,7 @@
       try {
         const url = new URL(window.location.href);
         url.searchParams.set('unit', unitId);
-        window.history.replaceState({}, '', url.toString());
+        window.history.replaceState(window.history.state || {}, '', url.toString());
       } catch (e) {}
     }
 
@@ -5448,7 +5484,11 @@
       });
 
       document.getElementById('closeQrModalBtn').addEventListener('click', () => {
+        const wasOpen = !qrModal.classList.contains('hidden');
         qrModal.classList.add('hidden');
+        if (wasOpen && history.state && history.state.portalModal === 'qrModal') {
+          popPortalHistorySilently();
+        }
       });
 
       document.querySelectorAll('.qr-tab-btn').forEach(btn => {
@@ -5586,9 +5626,9 @@
       function closeReportPreview(fromPopstate = false) {
         const wasOpen = previewHistoryOpen || !reportPreviewModal.classList.contains('hidden');
         previewHistoryOpen = false;
-        if (!fromPopstate && wasOpen && portalScreenHistoryDepth > 0 && history.state && history.state.portalModal === 'reportPreview') {
-          suppressPortalPopstate = true;
-          try { history.back(); } catch (e) { suppressPortalPopstate = false; }
+        const isFromPop = fromPopstate === true;
+        if (!isFromPop && wasOpen && portalScreenHistoryDepth > 0 && history.state && history.state.portalModal === 'reportPreview') {
+          popPortalHistorySilently();
         }
         reportPreviewModal.classList.remove('is-visible');
         reportPreviewModal.classList.add('is-closing');
@@ -5621,8 +5661,8 @@
         requestAnimationFrame(() => reportPreviewModal.classList.add('is-visible'));
       }
 
-      document.getElementById('closeReportPreviewBtn').addEventListener('click', closeReportPreview);
-      document.getElementById('cancelReportPreviewBtn').addEventListener('click', closeReportPreview);
+      document.getElementById('closeReportPreviewBtn').addEventListener('click', () => closeReportPreview(false));
+      document.getElementById('cancelReportPreviewBtn').addEventListener('click', () => closeReportPreview(false));
       reportPreviewModal.addEventListener('click', e => {
         if (e.target === reportPreviewModal) closeReportPreview();
       });
