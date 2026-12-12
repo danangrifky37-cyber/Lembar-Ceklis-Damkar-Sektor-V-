@@ -2316,6 +2316,24 @@
       }
     }
 
+    async function ensureSignedIn() {
+      await authReadyPromise;
+      if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
+        const auth = firebase.auth();
+        if (!auth.currentUser) {
+          try {
+            const cred = await auth.signInAnonymously();
+            return cred && cred.user ? cred.user : null;
+          } catch (e) {
+            console.warn('Gagal login anonim ulang:', e);
+            return null;
+          }
+        }
+        return auth.currentUser;
+      }
+      return null;
+    }
+
     let syncTimer = null;
     let unsubscribeLive = null;
     let isRemoteUpdate = false;
@@ -2494,6 +2512,7 @@
       localStorage.setItem(STANDARD_PREFIX + unitId, JSON.stringify(master));
       const today = getCurrentDutyDateISO();
       if (!db) return;
+      await ensureSignedIn();
       await db.collection('ceklis_harian').doc(masterDocId(unitId)).set({
         unit_id: unitId,
         tanggal: today,
@@ -2774,6 +2793,7 @@
           setSyncBadge('offline', `Mode Offline Lokal (${activeUnitId})`);
           return;
         }
+        await ensureSignedIn();
         const batchDirtyItems = new Set(dirtyItemIds);
         const batchDeletedCustom = new Set(deletedCustomIds);
         const batchDirtyMeta = new Set(dirtyMetaFields);
@@ -2808,7 +2828,7 @@
           setSyncBadge('synced', `Tersinkron (${activeUnitId})`);
         } catch (err) {
           console.error('Gagal sinkron ke Firebase:', err);
-          setSyncBadge('offline', `Antre offline (${activeUnitId})`);
+          setSyncBadge('offline', `Antre offline (${err && err.code ? err.code : activeUnitId})`);
         }
       };
 
@@ -4406,6 +4426,7 @@
         showToast('Mode offline: rekap bulanan membutuhkan koneksi cloud.');
         return [];
       }
+      await ensureSignedIn();
       const [y,m] = ym.split('-').map(Number);
       const start = ym + '-01';
       const lastDay = new Date(y, m, 0).getDate();
