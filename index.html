@@ -1326,18 +1326,18 @@
         <!-- Horizontal Menu Cards -->
         <div class="w-full max-w-[320px] flex flex-row gap-4">
           
-          <button onclick="openScreen('calendar-screen')" class="group flex-1 flex flex-col items-center justify-center p-4 bg-[#17215f]/80 text-white backdrop-blur-xl rounded-2xl shadow-[0_14px_30px_rgba(8,12,55,.28)] border border-[#ffe56b]/35 hover:-translate-y-1 hover:shadow-xl transition-all duration-200 active:scale-95">
-            <div class="w-14 h-14 rounded-full bg-[#ffe56b] flex items-center justify-center shadow-lg mb-3 border border-white/40 group-hover:bg-white transition-colors duration-300">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#1e2188] group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <button type="button" onclick="openScreen('calendar-screen')" class="group flex-1 flex flex-col items-center justify-center p-4 bg-[#17215f]/85 text-white backdrop-blur-xl rounded-2xl shadow-[0_14px_30px_rgba(8,12,55,.28)] border border-[#ffe56b]/35 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200 active:scale-95">
+            <div class="w-14 h-14 rounded-full bg-[#ffe56b] flex items-center justify-center shadow-lg mb-3 border border-white/40 group-hover:bg-[#fff3b0] transition-colors duration-200">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#1e2188] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
             <span class="font-bold text-sm text-white text-center leading-snug">Jadwal<br>Fireshift</span>
           </button>
 
-          <button onclick="openTodayReportFromHome()" class="group flex-1 flex flex-col items-center justify-center p-4 bg-[#7f1731]/82 text-white backdrop-blur-xl rounded-2xl shadow-[0_14px_30px_rgba(65,8,28,.28)] border border-[#ffd6a0]/35 hover:-translate-y-1 hover:shadow-xl transition-all duration-200 active:scale-95">
-            <div class="w-14 h-14 rounded-full bg-[#ffd6a0] flex items-center justify-center shadow-lg mb-3 border border-white/40 group-hover:bg-white transition-colors duration-300">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#e60013] group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <button type="button" onclick="openTodayReportFromHome()" class="group flex-1 flex flex-col items-center justify-center p-4 bg-[#7f1731]/85 text-white backdrop-blur-xl rounded-2xl shadow-[0_14px_30px_rgba(65,8,28,.28)] border border-[#ffd6a0]/35 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200 active:scale-95">
+            <div class="w-14 h-14 rounded-full bg-[#ffd6a0] flex items-center justify-center shadow-lg mb-3 border border-white/40 group-hover:bg-[#ffebcc] transition-colors duration-200">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#b91c1c] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
@@ -1909,6 +1909,9 @@
     }
 
     function showPortalHome() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       const home = document.getElementById('home-screen');
       const calendar = document.getElementById('calendar-screen');
       const report = document.getElementById('report-screen');
@@ -1946,9 +1949,15 @@
       }
       const scroller = document.getElementById('report-app-scroll');
       if (scroller) scroller.scrollTop = 0;
+      if (typeof window.__setActiveBottomNav === 'function') {
+        window.__setActiveBottomNav('dashboardTop');
+      }
     }
 
     function openScreen(targetScreenId, opts = {}) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       const home = document.getElementById('home-screen');
       const target = document.getElementById(targetScreenId);
       if (!home || !target || !['calendar-screen', 'report-screen'].includes(targetScreenId)) {
@@ -1998,7 +2007,12 @@
           scroller.style.minHeight = '0';
           scroller.style.flex = '1 1 0%';
           scroller.style.overflowY = 'auto';
-          if (!opts.preserveScroll) scroller.scrollTop = 0;
+          if (!opts.preserveScroll) {
+            scroller.scrollTop = 0;
+            if (typeof window.__setActiveBottomNav === 'function') {
+              window.__setActiveBottomNav('dashboardTop');
+            }
+          }
         }
       }
 
