@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>Portal Pos Damkar Cempaka Putih Barat</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -3316,6 +3316,25 @@
       flushAllPendingOffline(true);
     });
 
+    // Pastikan perubahan detik terakhir langsung tersinkron saat petugas pindah aplikasi / tutup tab
+    function flushPendingOnLeave() {
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+      }
+      if (isCurrentShiftEditable()) {
+        flushAllPendingOffline(false);
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingOnLeave();
+      } else if (document.visibilityState === 'visible') {
+        flushAllPendingOffline(false);
+      }
+    });
+    window.addEventListener('pagehide', flushPendingOnLeave);
+
     // Pantau pergantian shift otomatis setiap 30 detik (07.30 WIB)
     let lastKnownToday = getCurrentDutyDateISO();
     setInterval(async () => {
@@ -5409,7 +5428,13 @@
       });
       document.getElementById('sendWaBtn')?.addEventListener('click', () => {
         if (document.getElementById('sendWaBtn').disabled) { showToast('Periksa semua peralatan dulu.'); return; }
-        const encoded = encodeURIComponent(generateWhatsAppText());
+        const waText = generateWhatsAppText();
+        const encoded = encodeURIComponent(waText);
+        if (encoded.length > 3800) {
+          copyTextSafe(waText, 'Laporan cukup panjang & sudah disalin otomatis. Silakan tempel (Paste) di WhatsApp.');
+          window.open('https://api.whatsapp.com/send', '_blank', 'noopener,noreferrer');
+          return;
+        }
         window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank', 'noopener,noreferrer');
       });
 
