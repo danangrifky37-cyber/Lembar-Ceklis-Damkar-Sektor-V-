@@ -3827,17 +3827,28 @@
       }
     };
 
+    let editingNoteOriginalVal = null;
+
     window.handleNoteFocus = function(id) {
       editingNoteItemId = id;
       const item = getActiveState().items.find(i => i.id === id);
-      if (item) item.showNote = true;
+      if (item) {
+        item.showNote = true;
+        editingNoteOriginalVal = String(item.note || '');
+      }
     };
 
     window.handleNoteBlur = function(id) {
+      const item = getActiveState().items.find(i => i.id === id);
+      const currentVal = item ? String(item.note || '') : '';
+      const changed = (editingNoteOriginalVal !== null && currentVal !== editingNoteOriginalVal);
       if (editingNoteItemId === id) {
         editingNoteItemId = null;
       }
-      saveActiveState(true, { itemId: id });
+      editingNoteOriginalVal = null;
+      if (changed && isCurrentShiftEditable()) {
+        saveActiveState(true, { itemId: id });
+      }
       if (pendingEquipmentRender) {
         pendingEquipmentRender = false;
         renderEquipmentList();
@@ -3845,6 +3856,7 @@
     };
 
     window.appendQuickNote = function(id, tag) {
+      if (!isCurrentShiftEditable()) { showToast('Laporan terkunci. Data hanya dapat dilihat.'); return; }
       const item = getActiveState().items.find(i => i.id === id);
       if (!item) return;
       item.showNote = true;
@@ -3853,12 +3865,14 @@
       } else if (!item.note.toLowerCase().includes(tag.toLowerCase())) {
         item.note = `${item.note.trim()}, ${tag}`;
       }
+      editingNoteOriginalVal = String(item.note || '');
       saveActiveState(false, { itemId: id });
       renderEquipmentList();
       updateOutputs();
     };
 
     window.updateItemNote = function(id, val) {
+      if (!isCurrentShiftEditable()) { showToast('Laporan terkunci. Data hanya dapat dilihat.'); return; }
       const item = getActiveState().items.find(i => i.id === id);
       if (!item) return;
       editingNoteItemId = id;
@@ -4301,12 +4315,12 @@
 
       const VERSIONS = [
         null,
-        { ver: 1, size: 21, dataBytes: 19, ecBytes: 7, align: [] },
-        { ver: 2, size: 25, dataBytes: 34, ecBytes: 10, align: [6, 18] },
-        { ver: 3, size: 29, dataBytes: 55, ecBytes: 15, align: [6, 22] },
-        { ver: 4, size: 33, dataBytes: 80, ecBytes: 20, align: [6, 26] },
-        { ver: 5, size: 37, dataBytes: 108, ecBytes: 26, align: [6, 30] },
-        { ver: 6, size: 41, dataBytes: 136, ecBytes: 36, align: [6, 34] }
+        { ver: 1, size: 21, dataBytes: 19, ecBytes: 7, blocks: 1, align: [] },
+        { ver: 2, size: 25, dataBytes: 34, ecBytes: 10, blocks: 1, align: [6, 18] },
+        { ver: 3, size: 29, dataBytes: 55, ecBytes: 15, blocks: 1, align: [6, 22] },
+        { ver: 4, size: 33, dataBytes: 80, ecBytes: 20, blocks: 1, align: [6, 26] },
+        { ver: 5, size: 37, dataBytes: 108, ecBytes: 26, blocks: 1, align: [6, 30] },
+        { ver: 6, size: 41, dataBytes: 136, ecBytes: 36, blocks: 2, align: [6, 34] }
       ];
 
       function buildMatrix(text) {
@@ -4347,8 +4361,28 @@
           padIdx++;
         }
 
-        const ec = rsEncode(codewords, spec.ecBytes);
-        const allBytes = codewords.concat(ec);
+        const numBlocks = spec.blocks || 1;
+        let allBytes = [];
+        if (numBlocks === 1) {
+          const ec = rsEncode(codewords, spec.ecBytes);
+          allBytes = codewords.concat(ec);
+        } else {
+          const dataPerBlock = Math.floor(spec.dataBytes / numBlocks);
+          const ecPerBlock = Math.floor(spec.ecBytes / numBlocks);
+          const dataBlocks = [];
+          const ecBlocks = [];
+          for (let b = 0; b < numBlocks; b++) {
+            const slice = codewords.slice(b * dataPerBlock, (b + 1) * dataPerBlock);
+            dataBlocks.push(slice);
+            ecBlocks.push(rsEncode(slice, ecPerBlock));
+          }
+          for (let i = 0; i < dataPerBlock; i++) {
+            for (let b = 0; b < numBlocks; b++) allBytes.push(dataBlocks[b][i]);
+          }
+          for (let i = 0; i < ecPerBlock; i++) {
+            for (let b = 0; b < numBlocks; b++) allBytes.push(ecBlocks[b][i]);
+          }
+        }
 
         const N = spec.size;
         const grid = Array.from({ length: N }, () => new Array(N).fill(null));
@@ -5645,22 +5679,61 @@
         }
       });
 
-      // Highlight the matching bottom-navigation destination while scrolling.
-      if ('IntersectionObserver' in window) {
-        const navLinks = Array.from(document.querySelectorAll('.bottom-nav-link'));
-        const navTargets = navLinks.map(link => document.getElementById(link.dataset.navTarget)).filter(Boolean);
-        const navObserver = new IntersectionObserver(entries => {
-          const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
-          if (!visible) return;
+      // Highlight bottom-navigation secara stabil (tanpa kedip/hilang saat klik maupun scroll).
+      (function setupStableBottomNavSpy() {
+        const scroller = document.getElementById('report-app-scroll');
+        const navLinks = Array.from(document.querySelectorAll('#report-app-root .bottom-nav-link'));
+        if (!scroller || !navLinks.length) return;
+
+        window.__setActiveBottomNav = function(targetId) {
+          if (!targetId) return;
+          let matched = false;
           navLinks.forEach(link => {
-            const active = link.dataset.navTarget === visible.target.id;
+            const active = link.dataset.navTarget === targetId;
+            if (active) matched = true;
             link.classList.toggle('is-active', active);
             if (active) link.setAttribute('aria-current', 'location');
             else link.removeAttribute('aria-current');
           });
-        }, { root: document.getElementById('report-app-scroll'), rootMargin: '-18% 0px -62% 0px', threshold: [0, .15, .35, .6] });
-        navTargets.forEach(target => navObserver.observe(target));
-      }
+          if (!matched && navLinks[0]) {
+            navLinks[0].classList.add('is-active');
+            navLinks[0].setAttribute('aria-current', 'location');
+          }
+        };
+
+        let spyRaf = null;
+        const syncNavFromScroll = () => {
+          spyRaf = null;
+          if (window.__navClickLockUntil && Date.now() < window.__navClickLockUntil) return;
+          const scrollTop = scroller.scrollTop;
+          const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+          if (scrollTop <= 48) {
+            window.__setActiveBottomNav(navLinks[0].dataset.navTarget);
+            return;
+          }
+          if (maxScroll > 0 && scrollTop >= maxScroll - 36) {
+            window.__setActiveBottomNav(navLinks[navLinks.length - 1].dataset.navTarget);
+            return;
+          }
+          const scrollerTop = scroller.getBoundingClientRect().top;
+          let activeId = navLinks[0].dataset.navTarget;
+          for (let i = 0; i < navLinks.length; i++) {
+            const id = navLinks[i].dataset.navTarget;
+            const el = document.getElementById(id);
+            if (!el) continue;
+            const relTop = el.getBoundingClientRect().top - scrollerTop;
+            if (relTop <= 150) {
+              activeId = id;
+            }
+          }
+          window.__setActiveBottomNav(activeId);
+        };
+
+        scroller.addEventListener('scroll', () => {
+          if (spyRaf) return;
+          spyRaf = requestAnimationFrame(syncNavFromScroll);
+        }, { passive: true });
+      })();
 
       // Navigasi Back adaptif berbasis gestur pengguna (Chrome Android History Intervention safe):
       // 1) Pasang base state awal & aktifkan exit guard pada interaksi pertama agar tidak dilewati Chrome.
@@ -5788,14 +5861,20 @@
       - reportScroller.getBoundingClientRect().top
       + reportScroller.scrollTop;
 
-    reportScroller.scrollTo({ top: Math.max(0, targetTop - 10), behavior: 'smooth' });
+    // Kunci scroll-spy sementara agar kotak kuning aktif tidak hilang/berpindah saat animasi scroll berjalan
+    window.__navClickLockUntil = Date.now() + 900;
+    if (typeof window.__setActiveBottomNav === 'function') {
+      window.__setActiveBottomNav(link.dataset.navTarget);
+    } else {
+      nav.querySelectorAll('.bottom-nav-link').forEach(item => {
+        const active = item === link;
+        item.classList.toggle('is-active', active);
+        if (active) item.setAttribute('aria-current', 'location');
+        else item.removeAttribute('aria-current');
+      });
+    }
 
-    nav.querySelectorAll('.bottom-nav-link').forEach(item => {
-      const active = item === link;
-      item.classList.toggle('is-active', active);
-      if (active) item.setAttribute('aria-current', 'location');
-      else item.removeAttribute('aria-current');
-    });
+    reportScroller.scrollTo({ top: Math.max(0, targetTop - 10), behavior: 'smooth' });
   }, true);
 })();
 </script>
