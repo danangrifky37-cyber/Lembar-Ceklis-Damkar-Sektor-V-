@@ -2811,9 +2811,8 @@
       });
 
       document.querySelectorAll('.regu-btn').forEach(btn => {
-        btn.disabled = !editable;
-        if (!editable) btn.classList.add('pointer-events-none');
-        else btn.classList.remove('pointer-events-none');
+        btn.disabled = false;
+        btn.classList.remove('pointer-events-none');
       });
 
       ['karuNaikSignature', 'karuLepasSignature'].forEach(cid => {
@@ -3329,8 +3328,9 @@
 
       st.regu = getGroupForDutyDate(st.tanggal);
       document.querySelectorAll('.regu-btn').forEach(btn => {
-        btn.disabled = true;
-        btn.title = 'Group ditentukan otomatis berdasarkan rotasi 3 regu';
+        btn.disabled = false;
+        btn.classList.remove('pointer-events-none');
+        btn.title = `Klik untuk melihat laporan ${btn.dataset.regu}`;
         const selected = btn.dataset.regu === st.regu;
         btn.className = selected
           ? 'regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-red-700 text-white border-red-700 shadow-xs transition-all'
@@ -4932,6 +4932,8 @@
       // Penguncian sisi aplikasi: periode selain shift aktif hanya dapat dibaca.
       const isAllowedWhileLocked = el => !!(
         el.closest('#inputTanggal') ||
+        el.closest('.regu-btn') ||
+        el.closest('#reguSelector') ||
         el.closest('#toggleMetaBtn') ||
         el.closest('#statTotalCard') ||
         el.closest('#statGoodCard') ||
@@ -4997,14 +4999,32 @@
         updateOutputs();
       });
 
-      // Pilih Group / Regu
+      // Pilih Group / Regu untuk melihat laporan tiap grup (grup di luar jam piket aktif tetap terkunci)
+      function getDutyDateForGroup(targetGroup, referenceDate) {
+        const todayDuty = getCurrentDutyDateISO();
+        const ref = referenceDate || todayDuty;
+        const twoDaysAgo = addDaysISO(todayDuty, -2);
+        const anchor = (ref >= twoDaysAgo && ref <= todayDuty) ? todayDuty : ref;
+        for (let offset = 0; offset >= -2; offset--) {
+          const candidate = addDaysISO(anchor, offset);
+          if (getGroupForDutyDate(candidate) === targetGroup) {
+            return candidate;
+          }
+        }
+        return anchor;
+      }
+
       document.querySelectorAll('.regu-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          const targetGroup = btn.dataset.regu;
           const st = getActiveState();
-          st.regu = getGroupForDutyDate(st.tanggal);
-          saveActiveState(false, { metaField: 'regu' });
-          renderHeaderAndMeta();
-          updateOutputs();
+          const targetDate = getDutyDateForGroup(targetGroup, st.tanggal);
+          if (targetDate === st.tanggal) return;
+          listenDailyData(activeUnitId, targetDate);
+          const lockedNote = targetDate === getCurrentDutyDateISO()
+            ? 'piket aktif (dapat diisi)'
+            : 'terkunci (hanya baca)';
+          showToast(`Laporan ${targetGroup} (${formatIndonesianDate(targetDate)}) — ${lockedNote}`);
         });
       });
 
