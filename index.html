@@ -39,7 +39,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      transition: none;
       will-change: transform;
     }
     
@@ -983,7 +983,7 @@
   .screen {
     display: flex;
     flex-direction: column;
-    transition: transform 300ms cubic-bezier(.2,.8,.2,1);
+    transition: none;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
@@ -1346,7 +1346,7 @@
     <!-- ========================================== -->
     <!-- 2. FIRESHIFT SCREEN (CALENDAR OVERLAY)     -->
     <!-- ========================================== -->
-    <div id="calendar-screen" class="screen bg-[#111] flex flex-col z-20 translate-x-full">
+    <div id="calendar-screen" class="screen bg-[#111] flex flex-col z-30">
       
       <header class="flex-none flex items-center justify-between px-3 py-3 bg-[#1e2188] text-white shadow-md relative z-10">
         <button onclick="closeScreen('calendar-screen')" class="px-2.5 py-2 text-white/95 hover:text-white transition active:scale-95 flex items-center gap-1 bg-white/15 rounded-xl">
@@ -1393,7 +1393,7 @@
     <!-- ========================================== -->
     <!-- 3. REPORT SCREEN (IFRAME OVERLAY)          -->
     <!-- ========================================== -->
-    <div id="report-screen" class="screen bg-[#f4f5fb] flex flex-col z-20 translate-x-full">
+    <div id="report-screen" class="screen bg-[#f4f5fb] flex flex-col z-30">
       
       <header class="flex-none flex items-center justify-between px-3 py-3 bg-[#1e2188] text-white shadow-md relative z-10">
         <button onclick="closeScreen('report-screen')" class="px-2.5 py-2 text-white/95 hover:text-white transition active:scale-95 flex items-center gap-1 bg-white/15 rounded-xl">
@@ -1450,6 +1450,7 @@
           <select id="unitSelector" class="w-full appearance-none bg-slate-950/90 text-white border-2 border-amber-400/70 rounded-2xl pl-3.5 pr-10 py-3 text-xs sm:text-sm font-bold shadow-md focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer">
             <option value="B9006PHA">UNIT 1: Medium Pressure — B 9006 PHA</option>
             <option value="B9636PHA">UNIT 2: Light Fire Truck Challenger 2500L — B 9636 PHA</option>
+            <option value="B9583PHA">UNIT 3: Challenger 2500 Liter — B 9583 PHA</option>
           </select>
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
@@ -1709,12 +1710,15 @@
         </div>
 
         <!-- Tab Pilih Unit di dalam Modal QR -->
-        <div class="grid grid-cols-2 gap-2 mt-3">
-          <button type="button" data-qr-unit="B9006PHA" class="qr-tab-btn py-2 px-2.5 rounded-xl text-xs font-bold border transition">
-            B 9006 PHA (Medium)
+        <div class="grid grid-cols-3 gap-1.5 mt-3">
+          <button type="button" data-qr-unit="B9006PHA" class="qr-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-bold border transition">
+            B 9006 PHA
           </button>
-          <button type="button" data-qr-unit="B9636PHA" class="qr-tab-btn py-2 px-2.5 rounded-xl text-xs font-bold border transition">
-            B 9636 PHA (Light 2500L)
+          <button type="button" data-qr-unit="B9636PHA" class="qr-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-bold border transition">
+            B 9636 PHA
+          </button>
+          <button type="button" data-qr-unit="B9583PHA" class="qr-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-bold border transition">
+            B 9583 PHA
           </button>
         </div>
 
@@ -1878,7 +1882,9 @@
     function pushPortalHistoryState(stateObj, hashSuffix = '') {
       try {
         const base = window.location.pathname + window.location.search;
-        const targetUrl = hashSuffix ? `${base}#${hashSuffix}` : window.location.href;
+        // Pakai prefix 'p-' agar tidak pernah cocok dengan ID elemen DOM (mencegah auto-scroll/flicker browser saat Back)
+        const safeHash = hashSuffix ? (hashSuffix.startsWith('p-') ? hashSuffix : `p-${hashSuffix}`) : '';
+        const targetUrl = safeHash ? `${base}#${safeHash}` : window.location.href;
         history.pushState(stateObj, '', targetUrl);
         portalScreenHistoryDepth++;
       } catch (e) {
@@ -1890,18 +1896,20 @@
       const home = document.getElementById('home-screen');
       const calendar = document.getElementById('calendar-screen');
       const report = document.getElementById('report-screen');
+      // Pastikan Home selalu siap tampil DULU sebelum menyembunyikan sub-layar agar tidak ada frame kosong/flicker
+      if (home) {
+        home.style.display = 'flex';
+        home.style.visibility = 'visible';
+        home.style.pointerEvents = 'auto';
+        home.style.transform = 'none';
+        home.setAttribute('aria-hidden', 'false');
+      }
       [calendar, report].forEach(screen => {
         if (!screen) return;
         screen.style.display = 'none';
         screen.style.visibility = 'hidden';
         screen.setAttribute('aria-hidden', 'true');
       });
-      if (home) {
-        home.style.display = 'flex';
-        home.style.visibility = 'visible';
-        home.style.transform = 'none';
-        home.setAttribute('aria-hidden', 'false');
-      }
       activePortalScreen = null;
       previousPortalScreen = null;
     }
@@ -1931,18 +1939,7 @@
         return;
       }
 
-      home.style.display = 'none';
-      home.style.visibility = 'hidden';
-      home.setAttribute('aria-hidden', 'true');
-
-      const otherId = targetScreenId === 'calendar-screen' ? 'report-screen' : 'calendar-screen';
-      const other = document.getElementById(otherId);
-      if (other) {
-        other.style.display = 'none';
-        other.style.visibility = 'hidden';
-        other.setAttribute('aria-hidden', 'true');
-      }
-
+      // Tampilkan layar tujuan DULU di lapisan atas (z-30) sebelum menyembunyikan layar lain -> nol kedipan
       target.style.position = 'absolute';
       target.style.inset = '0';
       target.style.width = '100%';
@@ -1953,6 +1950,21 @@
       target.style.transform = 'none';
       target.style.zIndex = '30';
       target.setAttribute('aria-hidden', 'false');
+
+      // Biarkan Home tetap ter-render di bawah (z-10) agar saat Back langsung muncul instan tanpa repaint/flicker
+      home.style.display = 'flex';
+      home.style.visibility = 'visible';
+      home.style.pointerEvents = 'none';
+      home.setAttribute('aria-hidden', 'true');
+
+      const otherId = targetScreenId === 'calendar-screen' ? 'report-screen' : 'calendar-screen';
+      const other = document.getElementById(otherId);
+      if (other) {
+        other.style.zIndex = '20';
+        other.style.display = 'none';
+        other.style.visibility = 'hidden';
+        other.setAttribute('aria-hidden', 'true');
+      }
 
       const wasDifferentScreen = activePortalScreen && activePortalScreen !== targetScreenId;
       if (!opts.fromPopstate) {
@@ -1993,12 +2005,6 @@
         activePortalScreen = null;
         openScreen(returnTo, { skipPush: true, fromPopstate: true, preserveScroll: true });
         return;
-      }
-      const target = document.getElementById(targetScreenId);
-      if (target) {
-        target.style.display = 'none';
-        target.style.visibility = 'hidden';
-        target.setAttribute('aria-hidden', 'true');
       }
       showPortalHome();
     }
@@ -2500,6 +2506,54 @@
           { id: 34, name: 'Sling WARM + Remote', qty: 1, unit: 'Set' },
           { id: 35, name: 'Kotak P3K', qty: 1, unit: 'Buah' }
         ]
+      },
+      B9583PHA: {
+        id: 'B9583PHA',
+        shortLabel: 'Unit Challenger 2500 Liter (B 9583 PHA)',
+        printTitle: 'DATA PERALATAN UNIT CHALLENGER 2500 LITER',
+        jenisKdo: 'Unit Challenger 2500 Liter',
+        tnkb: 'B 9583 PHA',
+        kantorUpt: 'KANTOR SEKTOR 5 CEMPAKA PUTIH BARAT',
+        pos: 'CEMPAKA PUTIH BARAT',
+        skpd: 'Dinas Penanggulangan Kebakaran dan Penyelamatan Provinsi DKI Jakarta',
+        formType: 'medium_pressure',
+        items: [
+          { id: 1, name: 'SELANG 1,5 Inchi (Kanvas)', qty: 1, unit: 'ROLL' },
+          { id: 2, name: 'SELANG 2,5 Inchi (Karet)', qty: 10, unit: 'ROLL' },
+          { id: 3, name: 'SELANG 1,5 Inchi (Karet)', qty: 5, unit: 'ROLL' },
+          { id: 4, name: 'SELANG HISAP 4 Inchi', qty: 2, unit: 'ROLL' },
+          { id: 5, name: 'PEMANCAR 2,5 Inchi', qty: 2, unit: 'BUAH' },
+          { id: 6, name: 'PEMANCAR 1,5 Inchi', qty: 2, unit: 'BUAH' },
+          { id: 7, name: 'PEMANCAR TYPOL 2,5 Inchi', qty: 1, unit: 'BUAH' },
+          { id: 8, name: 'PIPA CABANG 2,5 x 2,5 x 2,5 Inchi', qty: 2, unit: 'BUAH' },
+          { id: 9, name: 'PIPA CABANG 2,5 x 1,5 x 1,5 Inchi', qty: 2, unit: 'BUAH' },
+          { id: 10, name: 'KOPLING ANTARA VHD KE MACHINO 2,5 Inchi', qty: 1, unit: 'BUAH' },
+          { id: 11, name: 'KOPLING MACHINO 2,5 Inchi', qty: 1, unit: 'BUAH' },
+          { id: 12, name: 'TANGGA', qty: 1, unit: 'BUAH' },
+          { id: 13, name: 'BREATHING APPARATUS (BA)', qty: 2, unit: 'SET' },
+          { id: 14, name: 'KUNCI SELANG HISAP', qty: 2, unit: 'BUAH' },
+          { id: 15, name: 'KUNCI HYDRANT', qty: 1, unit: 'BUAH' },
+          { id: 16, name: 'TRAFIC CONE (Kerucut)', qty: 2, unit: 'BUAH' },
+          { id: 17, name: 'LAMPU SOROT', qty: 1, unit: 'SET' },
+          { id: 18, name: 'APAR', qty: 2, unit: 'TABUNG' },
+          { id: 19, name: 'GAITAN/GANCO', qty: 1, unit: 'BUAH' },
+          { id: 20, name: 'KAPAK BESAR', qty: 1, unit: 'BUAH' },
+          { id: 21, name: 'LINGGIS', qty: 1, unit: 'BUAH' },
+          { id: 22, name: 'GANJAL BAN', qty: 4, unit: 'BUAH' },
+          { id: 23, name: 'SARINGAN SELANG PENGHISAP (Metal)', qty: 1, unit: 'BUAH' },
+          { id: 24, name: 'TYPOL', qty: 2, unit: 'DRIGEN' },
+          { id: 25, name: 'BAN SEREP', qty: 1, unit: 'BUAH' },
+          { id: 26, name: 'RADIO RIG', qty: 1, unit: 'BUAH' },
+          { id: 27, name: 'TALI TAMBANG DADUNG', qty: 1, unit: 'ROLL' },
+          { id: 28, name: 'DONGKRAK', qty: 1, unit: 'BUAH' },
+          { id: 29, name: 'SENTER DUDUK', qty: 1, unit: 'BUAH' },
+          { id: 30, name: 'KOTAK P3K', qty: 1, unit: 'BUAH' },
+          { id: 31, name: 'SEGITIGA EMERGENCY', qty: 1, unit: 'BUAH' },
+          { id: 32, name: 'CHARGER ACCU', qty: 1, unit: 'BUAH' },
+          { id: 33, name: 'CUTTER ELECTRIC', qty: 1, unit: 'BUAH' },
+          { id: 34, name: 'APAR FOAM', qty: 1, unit: 'BUAH' },
+          { id: 35, name: 'MEDIUM EXPANSION FOAM', qty: 1, unit: 'BUAH' }
+        ]
       }
     };
 
@@ -2765,7 +2819,8 @@
 
     let unitStates = {
       B9006PHA: createInitialUnitState('B9006PHA'),
-      B9636PHA: createInitialUnitState('B9636PHA')
+      B9636PHA: createInitialUnitState('B9636PHA'),
+      B9583PHA: createInitialUnitState('B9583PHA')
     };
 
     function getActiveConfig() {
@@ -3189,7 +3244,7 @@
 
     function isItemProblematic(item) {
       if (!item.checked) return false;
-      if (activeUnitId === 'B9006PHA') {
+      if (getActiveConfig().formType === 'medium_pressure') {
         return item.condition === 'rusak';
       } else {
         return item.status === 'tdk_ada' || item.condition === 'rusak';
@@ -3286,7 +3341,8 @@
         }
 
         let controlsHtml = '';
-        if (activeUnitId === 'B9006PHA') {
+        const isMediumForm = getActiveConfig().formType === 'medium_pressure';
+        if (isMediumForm) {
           const baikActive = item.checked && item.condition === 'baik';
           const rusakActive = item.checked && item.condition === 'rusak';
 
@@ -3374,8 +3430,8 @@
         );
 
         const showDamagedStepper = Boolean(
-          (activeUnitId === 'B9006PHA' && prob) ||
-          (activeUnitId === 'B9636PHA' && item.checked && item.status === 'ada' && item.condition === 'rusak' && Number(item.qty) > 1)
+          (isMediumForm && prob) ||
+          (!isMediumForm && item.checked && item.status === 'ada' && item.condition === 'rusak' && Number(item.qty) > 1)
         );
 
         return `
@@ -3658,7 +3714,7 @@
         lines.push(`⚠️ *CATATAN TEMUAN / BERMASALAH (${problems.length} Item):*`);
         problems.forEach((item, idx) => {
           const ket = item.note.trim() ? ` — _Ket: ${item.note.trim()}_` : '';
-          if (activeUnitId === 'B9006PHA') {
+          if (cfg.formType === 'medium_pressure') {
             lines.push(
               `${idx + 1}. *${item.name}* (Standar: ${item.qty} ${item.unit}) -> Baik: ${item.goodQty}, Rusak: *${item.badQty} ${item.unit}*${ket}`
             );
@@ -3682,7 +3738,7 @@
 
       if ((st.keteranganUmum || '').trim()) { lines.push('', '📝 *KETERANGAN:*', st.keteranganUmum.trim()); }
 
-      const labelKaruNaik = activeUnitId === 'B9006PHA' ? 'Karu Piket' : 'Karu Naik Piket';
+      const labelKaruNaik = cfg.formType === 'medium_pressure' ? 'Karu Piket' : 'Karu Naik Piket';
       lines.push(``);
       lines.push(`*Yang Memeriksa:*`);
       lines.push(`• *${labelKaruNaik}:* ${karuNaik} — tanda tangan pada lembar laporan`);
@@ -3709,7 +3765,7 @@
       const ketText = escapeHtml(st.keteranganUmum || [st.catatanKondisiUnit, st.jurnalKegiatan].filter(Boolean).join('\n\n') || '-');
       const reguDisplay = escapeHtml((st.regu || getGroupForDutyDate(st.tanggal)).toUpperCase());
 
-      if (targetUnitId === 'B9006PHA') {
+      if (cfg.formType === 'medium_pressure') {
         const rowsHtml = st.items.map((item, idx) => {
           let baikVal = '';
           let rusakVal = '';
@@ -4642,7 +4698,7 @@
         const note = String(item.note || '').trim();
         let issue = '';
 
-        if (activeUnitId === 'B9006PHA') {
+        if (getActiveConfig().formType === 'medium_pressure') {
           const good = Number(item.goodQty || 0);
           const bad = Number(item.badQty || 0);
           issue = bad > 0
