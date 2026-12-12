@@ -1393,7 +1393,7 @@
 
 
     <div id="calendarReportModal" style="display:none" class="fixed inset-0 z-[80] bg-slate-950/80 backdrop-blur-sm p-2 sm:p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="calendarReportModalTitle">
-      <div class="mx-auto flex h-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-slate-100 shadow-2xl">
+      <div class="mx-auto flex h-full w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-slate-100 shadow-2xl">
         <header class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
           <div class="min-w-0"><h3 id="calendarReportModalTitle" class="font-extrabold text-slate-900">Preview Laporan Harian</h3><p id="calendarReportModalDate" class="text-xs text-slate-500"></p></div>
           <button type="button" onclick="closeCalendarReportModal()" class="h-10 w-10 shrink-0 rounded-xl bg-slate-100 text-2xl font-bold text-slate-600" aria-label="Tutup">&times;</button>
@@ -2108,8 +2108,8 @@
       return new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(Date.UTC(y,m-1,d,12)));
     }
     function buildMonthBlock(year, month) {
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
       const todayISO = calendarTodayISO();
       let html = `<section class="month-panel"><div class="month-title">${MONTH_NAMES[month]} ${year}</div><div class="weekday-row grid grid-cols-7 text-center"><div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div></div><div class="days-grid grid grid-cols-7">`;
       for (let i=0;i<firstDay;i++) html += `<div class="calendar-day-empty w-full"></div>`;
@@ -2262,8 +2262,10 @@
         const checked = items.filter(x => x && x.checked).length;
         const total = items.length;
         const sigCount = [!!st.tandaTanganNaik, !!st.tandaTanganLepas].filter(Boolean).length;
-        const rusakCount = items.filter(x => x && x.checked && (x.condition === 'rusak' || Number(x.badQty) > 0)).length;
-        const tdkAdaCount = items.filter(x => x && x.checked && (x.status === 'tdk_ada' || x.status === 'tidak_ada' || x.status === 'hilang')).length;
+        const isTdkAda = x => !!(x && x.checked && (x.status === 'tdk_ada' || x.status === 'tidak_ada' || x.status === 'hilang'));
+        const isRusak = x => !!(x && x.checked && !isTdkAda(x) && (x.condition === 'rusak' || Number(x.badQty) > 0));
+        const rusakCount = items.filter(isRusak).length;
+        const tdkAdaCount = items.filter(isTdkAda).length;
         const belumCount = Math.max(0, total - checked);
         const problemCount = rusakCount + tdkAdaCount;
 
@@ -2287,7 +2289,7 @@
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <h4 class="text-sm font-extrabold leading-snug text-slate-900 truncate">${escapeHtml(unitName)}</h4>
-              <p class="text-[11px] text-slate-500">${escapeHtml(st.hari || getIndonesianDayName(st.tanggal || selectedCalendarDate))} &bull; Regu ${escapeHtml(st.regu || getGroupForDutyDate(st.tanggal || selectedCalendarDate))}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(st.hari || getIndonesianDayName(st.tanggal || selectedCalendarDate))} &bull; ${escapeHtml(String(st.regu || getGroupForDutyDate(st.tanggal || selectedCalendarDate)).replace(/^Regu\s+(?=Group\s+)/i, ''))}</p>
             </div>
             <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badgeClass}">${badgeText}</span>
           </div>
@@ -2434,18 +2436,36 @@
     window.selectCalendarDate = selectCalendarDate;
     window.openReportFromCalendar = function(unitId, isoDate) {
       closeCalendarReportModal(true);
-      if (typeof openScreen === 'function') openScreen('report-screen');
+      const hadModalState = history.state && history.state.portalModal === 'calendarReportModal';
+      if (typeof openScreen === 'function') {
+        openScreen('report-screen', { skipPush: hadModalState });
+        if (hadModalState) {
+          try {
+            history.replaceState({ portalScreen: 'report-screen', prev: 'calendar-screen' }, '', window.location.pathname + window.location.search + '#report-screen');
+          } catch (e) {}
+        }
+      }
       const sel = document.getElementById('unitSelector');
       if (sel && unitId && typeof UNITS_CONFIG !== 'undefined' && UNITS_CONFIG[unitId]) {
         sel.value = unitId;
         if (typeof activeUnitId !== 'undefined') activeUnitId = unitId;
+        if (typeof syncUrlParam === 'function') syncUrlParam(unitId);
       }
       const dateInput = document.getElementById('inputTanggal');
       const targetDate = isoDate || (typeof getCurrentDutyDateISO === 'function' ? getCurrentDutyDateISO() : '');
       if (typeof groupCycleAnchorDate !== 'undefined' && targetDate) groupCycleAnchorDate = targetDate;
       if (dateInput && targetDate) dateInput.value = targetDate;
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl && searchEl.value) {
+        searchEl.value = '';
+        searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (typeof editingNoteItemId !== 'undefined') editingNoteItemId = null;
       if (typeof listenDailyData === 'function' && unitId && targetDate) {
         listenDailyData(unitId, targetDate);
+      }
+      if (typeof window.__setActiveBottomNav === 'function') {
+        window.__setActiveBottomNav('dashboardTop');
       }
     };
     document.addEventListener('DOMContentLoaded', () => {
@@ -2880,9 +2900,9 @@
       if (!isoString) return '';
       try {
         const [year, month, day] = isoString.split('-').map(Number);
-        const dateObj = new Date(year, month - 1, day);
+        const dateObj = new Date(Date.UTC(year, month - 1, day));
         const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-        return days[dateObj.getDay()] || '';
+        return days[dateObj.getUTCDay()] || '';
       } catch (e) {
         return '';
       }
@@ -3168,15 +3188,21 @@
         setSyncBadge('offline', `Mode Offline Lokal (${unitId})`);
         return;
       }
-      unsubscribeLive = db.collection('ceklis_harian').doc(docId).onSnapshot(
+      const listenToken = (window.__listenDailyToken = (window.__listenDailyToken || 0) + 1);
+      ensureSignedIn().then(() => {
+        if (listenToken !== window.__listenDailyToken) return;
+        unsubscribeLive = db.collection('ceklis_harian').doc(docId).onSnapshot(
         (doc) => {
+          if (listenToken !== window.__listenDailyToken) return;
           if (doc.metadata.hasPendingWrites) return;
 
           isRemoteUpdate = true;
           if (doc.exists && doc.data() && doc.data().payload) {
             const remoteData = doc.data().payload;
-            const currentItems = unitStates[unitId].items;
+            const localState = unitStates[unitId] || {};
+            const currentItems = Array.isArray(localState.items) ? localState.items : [];
             if (Array.isArray(remoteData.items)) {
+              remoteData.items = remoteData.items.filter(rItem => !deletedCustomIds.has(String(rItem.id)));
               remoteData.items.forEach((rItem) => {
                 const localItem = currentItems.find(x => x.id === rItem.id);
                 if (dirtyItemIds.has(String(rItem.id)) && localItem) {
@@ -3186,6 +3212,12 @@
                   rItem.showNote = true;
                 } else {
                   rItem.showNote = Boolean(rItem.showNote || (localItem && localItem.showNote));
+                }
+              });
+              // Pertahankan field metadata lokal yang sedang diedit / belum tersinkron agar tidak tertimpa snapshot
+              dirtyMetaFields.forEach((field) => {
+                if (Object.prototype.hasOwnProperty.call(localState, field)) {
+                  remoteData[field] = localState[field];
                 }
               });
               unitStates[unitId] = remoteData;
@@ -3234,6 +3266,9 @@
           isRemoteUpdate = false;
         }
       );
+      }).catch((authErr) => {
+        console.warn('Gagal menunggu sesi auth untuk listenDailyData:', authErr);
+      });
     }
 
     function formatTimeWIB(dateObj) {
@@ -3441,12 +3476,23 @@
     window.switchGroupReport = switchGroupReport;
 
     function switchUnit(newUnitId) {
-      if (!UNITS_CONFIG[newUnitId]) return;
+      if (!UNITS_CONFIG[newUnitId] || newUnitId === activeUnitId) return;
       const currentDate = getActiveState().tanggal || getCurrentDutyDateISO();
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+      }
+      if (isCurrentShiftEditable()) {
+        flushAllPendingOffline(false, currentDate);
+      }
+      editingNoteItemId = null;
+      editingNoteOriginalVal = null;
       activeUnitId = newUnitId;
       qrModalUnitId = newUnitId;
       syncUrlParam(newUnitId);
       listenDailyData(newUnitId, currentDate);
+      document.getElementById('karuNaikSignature')?._restore?.();
+      document.getElementById('karuLepasSignature')?._restore?.();
       showToast(`Beralih ke ${UNITS_CONFIG[newUnitId].tnkb}`);
     }
 
@@ -4544,22 +4590,34 @@
     // 10. CLIPBOARD, TANDA TANGAN DIGITAL & ENGINE EKSPOR F4 (PDF + JPG)
     // =========================================================================
     function copyTextSafe(text, successMsg) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (err) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+      const fallbackCopy = () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try { textarea.setSelectionRange(0, text.length); } catch (e) {}
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        } finally {
+          document.body.removeChild(textarea);
         }
-      } finally {
-        document.body.removeChild(textarea);
+        showToast(ok ? successMsg : 'Gagal menyalin otomatis. Salin teks secara manual.');
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
       }
     }
 
@@ -4602,7 +4660,9 @@
       };
       applyStrokeStyle();
 
+      let restoreToken = 0;
       const restore = () => {
+        const token = ++restoreToken;
         if (!isCurrentShiftEditable() && signingUnlocked) {
           signingUnlocked = false;
           syncSignLockUI();
@@ -4613,6 +4673,7 @@
         if (src) {
           const im = new Image();
           im.onload = () => {
+            if (token !== restoreToken) return;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
           };
@@ -4877,18 +4938,34 @@
       const sources = hasPages ? Array.from(element.querySelectorAll('.print-page')) : [element];
       const base = filename.replace(/\.jpg$/i, '');
 
+      const isLowMem = (typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4);
+      const safeScale = (sources.length > 4 || isLowMem) ? Math.min(scale, 1.7) : scale;
+
       for (let index = 0; index < sources.length; index++) {
-        const canvas = await renderF4PageToCanvas(sources[index], scale, landscape);
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.97));
-        if (!blob) throw new Error('Gagal membuat gambar JPG.');
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = sources.length > 1 ? `${base}_Halaman_${index + 1}.jpg` : `${base}.jpg`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        let canvas = null;
+        try {
+          try {
+            canvas = await renderF4PageToCanvas(sources[index], safeScale, landscape);
+          } catch (memErr) {
+            console.warn('Render JPG skala penuh gagal, mencoba ulang skala hemat memori:', memErr);
+            canvas = await renderF4PageToCanvas(sources[index], 1.35, landscape);
+          }
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+          if (!blob) throw new Error('Gagal membuat gambar JPG.');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = sources.length > 1 ? `${base}_Halaman_${index + 1}.jpg` : `${base}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+        } finally {
+          if (canvas) {
+            canvas.width = 0;
+            canvas.height = 0;
+          }
+        }
         if (sources.length > 1) await new Promise(resolve => setTimeout(resolve, 350));
       }
       showToast('Unduhan JPG ukuran F4 berhasil!');
@@ -5000,7 +5077,7 @@
 
     function monthTitle(ym) {
       const [y,m] = ym.split('-').map(Number);
-      return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+      return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m - 1, 15)));
     }
 
     // Susun penjelasan temuan otomatis untuk kolom Keterangan pada rekap bulanan.
@@ -5089,7 +5166,7 @@
                 <tr>
                   <th>Tanggal</th>
                   <th>Group</th>
-                  <th>Baik / Dicek</th>
+                  <th>Baik / Total</th>
                   <th>Temuan</th>
                   <th class="text-col">Karu Naik / Lepas</th>
                   <th class="text-col">Keterangan</th>
@@ -5239,7 +5316,8 @@
         const unit = (unitEl && unitEl.value) ? unitEl.value : 'Buah';
         if (!name) { showToast('Masukkan nama peralatan terlebih dahulu.'); return; }
         const st = getActiveState();
-        const id = Math.max(0, ...st.items.map(i => Number(i.id) || 0)) + 1;
+        const allExistingIds = [...st.items, ...(getActiveConfig().items || [])].map(i => Number(i.id) || 0);
+        const id = Math.max(0, ...allExistingIds) + 1;
         const newItem = { id, name, qty, unit, checked: false, status: 'ada', condition: 'baik', goodQty: qty, badQty: 0, note: '', showNote: false, custom: true };
         newItem._ts = Date.now();
         st.items.push(newItem);
@@ -5822,11 +5900,13 @@
         const editM = document.getElementById('editEquipmentModal');
         if (editM && !editM.classList.contains('hidden')) {
           editM.classList.add('hidden');
+          editingEquipmentId = null;
           lastBackPressAt = 0; hideBackExitToast(); return;
         }
         const confM = document.getElementById('confirmModal');
         if (confM && !confM.classList.contains('hidden')) {
           confM.classList.add('hidden');
+          activeConfirmCallback = null;
           lastBackPressAt = 0; hideBackExitToast(); return;
         }
 
