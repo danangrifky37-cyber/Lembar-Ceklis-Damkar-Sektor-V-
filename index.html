@@ -1824,6 +1824,33 @@
       </div>
     </div>
 
+    <!-- MODAL PEMBERITAHUAN PRUNING CACHE LOKAL (>35 HARI) -->
+    <div id="pruneNoticeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Pembersihan Cache Lokal</span>
+            <h3 id="pruneModalTitle" class="font-extrabold text-slate-900 text-base mt-1">Arsipkan Data Lama Sebelum Dihapus?</h3>
+          </div>
+          <button type="button" id="closePruneModalBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold shrink-0">&times;</button>
+        </div>
+        <p id="pruneModalDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div class="space-y-2 pt-1">
+          <button type="button" id="pruneDownloadAndCleanBtn" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+            ↓ Unduh Laporan Timbang Terima (PDF F4) &amp; Bersihkan
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="pruneLaterBtn" class="py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50">
+              Nanti Saja
+            </button>
+            <button type="button" id="pruneCleanOnlyBtn" class="py-2.5 px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 font-bold text-xs hover:bg-red-100">
+              Hapus Tanpa Unduh
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- TOAST NOTIFIKASI (PENGGANTI alert()) -->
     <div id="toastNotification" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
       <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-slate-700 whitespace-nowrap">
@@ -2214,7 +2241,11 @@
             <div class="rounded-xl bg-slate-100 p-2"><p class="text-[10px] text-slate-500">Tanda tangan</p><p class="mt-0.5 text-sm font-extrabold text-slate-900">${signatureLabel}</p></div>
             <div class="rounded-xl bg-slate-100 p-2"><p class="text-[10px] text-slate-500">Perlu perhatian</p><p class="mt-0.5 text-base font-extrabold ${critical.length ? 'text-amber-700' : 'text-emerald-700'}">${critical.length}</p></div>
           </div>
-          <div class="px-3 pb-3">${criticalHtml}${notesHtml}</div>
+          <div class="px-3 pb-3">${criticalHtml}${notesHtml}
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">
+              <button type="button" onclick="openReportFromCalendar('${escapeHtml(data.unit_id)}', '${escapeHtml(st.tanggal || selectedCalendarDate || '')}')" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 text-xs font-bold">Buka di E-Ceklis &rarr;</button>
+            </div>
+          </div>
         </article>`;
       }).join('');
       host.innerHTML = `<div class="mx-auto w-full max-w-2xl">${cards}<p class="pb-1 text-center text-[10px] text-slate-400">Ringkasan laporan diperbarui otomatis saat data tersimpan berubah.</p></div>`;
@@ -2250,6 +2281,21 @@
       }
     }
     window.selectCalendarDate = selectCalendarDate;
+    window.openReportFromCalendar = function(unitId, isoDate) {
+      closeCalendarReportModal();
+      if (typeof openScreen === 'function') openScreen('report-screen');
+      const sel = document.getElementById('unitSelector');
+      if (sel && unitId && typeof UNITS_CONFIG !== 'undefined' && UNITS_CONFIG[unitId]) {
+        sel.value = unitId;
+        if (typeof activeUnitId !== 'undefined') activeUnitId = unitId;
+      }
+      const dateInput = document.getElementById('inputTanggal');
+      const targetDate = isoDate || (typeof getCurrentDutyDateISO === 'function' ? getCurrentDutyDateISO() : '');
+      if (dateInput && targetDate) dateInput.value = targetDate;
+      if (typeof listenDailyData === 'function' && unitId && targetDate) {
+        listenDailyData(unitId, targetDate);
+      }
+    };
     document.addEventListener('DOMContentLoaded', () => {
       selectedCalendarDate = calendarTodayISO();
       renderCalendarMonths();
@@ -2783,7 +2829,9 @@
       try {
         localStorage.setItem(STORAGE_PREFIX + docId, JSON.stringify(st));
         localStorage.setItem(STORAGE_PREFIX + 'pending_' + docId, '1');
-      } catch (err) {}
+      } catch (err) {
+        pruneOldLocalStorage(14, true);
+      }
 
       setSyncBadge('syncing', 'Menyinkronkan...');
 
@@ -2825,7 +2873,7 @@
           batchDeletedCustom.forEach(id => deletedCustomIds.delete(id));
           batchDirtyMeta.forEach(f => dirtyMetaFields.delete(f));
           try { localStorage.removeItem(STORAGE_PREFIX + 'pending_' + docId); } catch (e) {}
-          setSyncBadge('synced', `Tersinkron (${activeUnitId})`);
+          setSyncBadge('synced', `Tersinkron (${activeUnitId}) • ${formatTimeWIB(new Date())}`);
         } catch (err) {
           console.error('Gagal sinkron ke Firebase:', err);
           setSyncBadge('offline', `Antre offline (${err && err.code ? err.code : activeUnitId})`);
@@ -2835,7 +2883,7 @@
       if (immediate) {
         runSync();
       } else {
-        syncTimer = setTimeout(runSync, 750);
+        syncTimer = setTimeout(runSync, 1200);
       }
     }
 
@@ -2936,7 +2984,9 @@
           document.getElementById('karuLepasSignature')?._restore?.();
           showLockStatus();
           updateOutputs();
-          setSyncBadge('synced', `Tersinkron (${unitId})`);
+          const remoteTs = (doc.exists && doc.data() && doc.data().updatedAt && typeof doc.data().updatedAt.toDate === 'function')
+            ? doc.data().updatedAt.toDate() : null;
+          setSyncBadge('synced', remoteTs ? `Tersinkron (${unitId}) • ${formatTimeWIB(remoteTs)}` : `Tersinkron (${unitId})`);
           isRemoteUpdate = false;
         },
         (error) => {
@@ -2947,16 +2997,132 @@
       );
     }
 
-    // Sinkronkan ulang otomatis saat koneksi internet kembali pulih
-    window.addEventListener('online', () => {
+    function formatTimeWIB(dateObj) {
       try {
-        const st = getActiveState();
-        const docId = getDailyDocId(activeUnitId, st.tanggal);
-        if (localStorage.getItem(STORAGE_PREFIX + 'pending_' + docId) === '1' && isCurrentShiftEditable()) {
-          saveActiveState(true);
-          showToast('Koneksi pulih — menyinkronkan data offline ke cloud...');
+        const parts = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        }).formatToParts(dateObj || new Date());
+        const v = Object.fromEntries(parts.map(x => [x.type, x.value]));
+        return `${v.hour}:${v.minute} WIB`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    let pendingPruneEntries = [];
+    let pruneModalDismissedThisSession = false;
+
+    function collectOldLocalEntries(maxAgeDays = 35) {
+      const results = [];
+      try {
+        const cutoffISO = addDaysISO(getCurrentDutyDateISO(), -maxAgeDays);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith(STORAGE_PREFIX) || k.startsWith(STORAGE_PREFIX + 'pending_')) continue;
+          const suffix = k.slice(STORAGE_PREFIX.length);
+          const m = suffix.match(/^(\d{4}-\d{2}-\d{2})_(.+)$/);
+          if (m && m[1] < cutoffISO && localStorage.getItem(STORAGE_PREFIX + 'pending_' + suffix) !== '1') {
+            let parsed = null;
+            try { parsed = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+            results.push({ key: k, tanggal: m[1], unitId: m[2], data: parsed });
+          }
         }
+        results.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
       } catch (e) {}
+      return results;
+    }
+
+    async function downloadPruneArchiveAndClean(entries, shouldDownload = true) {
+      if (!entries || !entries.length) return;
+      if (shouldDownload) {
+        const validEntries = entries.filter(e => e && e.data && Array.isArray(e.data.items));
+        if (validEntries.length) {
+          const oldest = validEntries[0].tanggal;
+          const newest = validEntries[validEntries.length - 1].tanggal;
+          const pc = document.getElementById('printContainer');
+          if (pc) {
+            try {
+              setPrintPaperSize('portrait');
+              pc.innerHTML = validEntries.map(e => buildOfficialDailySheetHtml(e.data, e.unitId)).join('');
+              pc.classList.remove('hidden');
+              await downloadPdfF4(pc, `Laporan_Timbang_Terima_Arsip_${oldest}_sd_${newest}.pdf`, false);
+              pc.classList.add('hidden');
+            } catch (err) {
+              pc.classList.add('hidden');
+              showToast('Gagal membuat PDF arsip; cache lokal belum dihapus agar data tetap aman.');
+              return;
+            }
+          }
+        }
+      }
+      entries.forEach(e => {
+        try { localStorage.removeItem(e.key); } catch (err) {}
+      });
+      pendingPruneEntries = [];
+      showToast(shouldDownload
+        ? `File Laporan Timbang Terima (${entries.length} lembar PDF F4) diunduh & cache lokal dibersihkan.`
+        : `${entries.length} cache lokal lama dibersihkan.`
+      );
+    }
+
+    function pruneOldLocalStorage(maxAgeDays = 35, isQuotaEmergency = false) {
+      if (!isQuotaEmergency && pruneModalDismissedThisSession) return;
+      const entries = collectOldLocalEntries(maxAgeDays);
+      if (!entries.length) return;
+      pendingPruneEntries = entries;
+      const modal = document.getElementById('pruneNoticeModal');
+      const titleEl = document.getElementById('pruneModalTitle');
+      const descEl = document.getElementById('pruneModalDesc');
+      if (!modal || !descEl) return;
+      const oldest = entries[0].tanggal;
+      const newest = entries[entries.length - 1].tanggal;
+      if (titleEl) {
+        titleEl.textContent = isQuotaEmergency
+          ? 'Penyimpanan HP Penuh — Unduh Arsip Lama'
+          : 'Arsipkan Data Lama Sebelum Dihapus?';
+      }
+      descEl.innerHTML = isQuotaEmergency
+        ? `Kuota penyimpanan lokal browser penuh. Ditemukan <strong>${entries.length} laporan lama</strong> (${escapeHtml(oldest)} s/d ${escapeHtml(newest)}). Unduh file Laporan Timbang Terima (PDF F4) terlebih dahulu lalu bersihkan cache agar penyimpanan offline tetap berjalan.`
+        : `Ditemukan <strong>${entries.length} laporan timbang terima lama</strong> di cache HP berusia lebih dari ${maxAgeDays} hari (${escapeHtml(oldest)} s/d ${escapeHtml(newest)}). Data cloud tetap aman, dan Anda dapat langsung mengunduh file PDF F4 sebelum cache HP dibersihkan.`;
+      modal.classList.remove('hidden');
+    }
+
+    async function flushAllPendingOffline(showNotify = false) {
+      if (!db) return;
+      const todayISO = getCurrentDutyDateISO();
+      let syncedCount = 0;
+      try {
+        await ensureSignedIn();
+        for (const uId of Object.keys(UNITS_CONFIG)) {
+          const docId = getDailyDocId(uId, todayISO);
+          if (localStorage.getItem(STORAGE_PREFIX + 'pending_' + docId) !== '1') continue;
+          const raw = localStorage.getItem(STORAGE_PREFIX + docId);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.items)) continue;
+          await db.collection('ceklis_harian').doc(docId).set({
+            unit_id: uId,
+            tanggal: todayISO,
+            payload: parsed,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          localStorage.removeItem(STORAGE_PREFIX + 'pending_' + docId);
+          syncedCount++;
+        }
+        if (syncedCount > 0) {
+          setSyncBadge('synced', `Tersinkron (${activeUnitId}) • ${formatTimeWIB(new Date())}`);
+          if (showNotify) showToast(`${syncedCount} unit antrean offline berhasil tersinkron ke cloud.`);
+        }
+      } catch (e) {
+        console.warn('Flush antrean offline tertunda:', e);
+      }
+    }
+
+    // Pengecekan cache lokal lama (>35 hari) dijalankan setelah DOM siap agar modal notifikasi dapat tampil
+
+    // Sinkronkan ulang semua unit yang tertunda saat koneksi internet kembali pulih
+    window.addEventListener('online', () => {
+      flushAllPendingOffline(true);
     });
 
     // Pantau pergantian shift otomatis setiap 30 detik (07.30 WIB)
@@ -3400,7 +3566,7 @@
       if (editingNoteItemId === id) {
         editingNoteItemId = null;
       }
-      saveActiveState(true);
+      saveActiveState(true, { itemId: id });
       if (pendingEquipmentRender) {
         pendingEquipmentRender = false;
         renderEquipmentList();
@@ -3416,7 +3582,7 @@
       } else if (!item.note.toLowerCase().includes(tag.toLowerCase())) {
         item.note = `${item.note.trim()}, ${tag}`;
       }
-      saveActiveState();
+      saveActiveState(false, { itemId: id });
       renderEquipmentList();
       updateOutputs();
     };
@@ -3436,7 +3602,7 @@
       const item = getActiveState().items.find(x => x.id === id);
       if (!item) return;
       item.qty = Math.max(1, Number(item.qty || 1) + delta);
-      if (item.checked && item.condition === 'baik') {
+      if (!item.checked || item.condition === 'baik') {
         item.goodQty = item.qty;
         item.badQty = 0;
       } else {
@@ -3445,7 +3611,7 @@
       }
       try { await saveStandardQty(id, item.qty); showToast('Standar jumlah tersimpan untuk hari berikutnya.'); }
       catch(e) { showToast(`Tersimpan di HP, cloud gagal: ${e.code || e.message || 'periksa Rules Firebase'}`); }
-      saveActiveState(); updateStatsAndProgress(); renderEquipmentList(); updateOutputs();
+      saveActiveState(false, { itemId: id }); updateStatsAndProgress(); renderEquipmentList(); updateOutputs();
     };
 
     let activeConfirmCallback = null;
@@ -3555,8 +3721,9 @@
       return lines.join('\n');
     }
 
-    function buildOfficialDailySheetHtml(st) {
-      const cfg = getActiveConfig();
+    function buildOfficialDailySheetHtml(st, unitIdOverride = null) {
+      const targetUnitId = unitIdOverride || activeUnitId;
+      const cfg = UNITS_CONFIG[targetUnitId] || getActiveConfig();
       const tglStr = formatIndonesianDate(st.tanggal);
       const naikNama = st.karuNaikNama && st.karuNaikNama.trim() ? `( ${escapeHtml(st.karuNaikNama.trim())} )` : '( ........................................ )';
       const lepasNama = st.karuLepasNama && st.karuLepasNama.trim() ? `( ${escapeHtml(st.karuLepasNama.trim())} )` : '( ........................................ )';
@@ -3572,7 +3739,7 @@
       const ketText = escapeHtml(st.keteranganUmum || [st.catatanKondisiUnit, st.jurnalKegiatan].filter(Boolean).join('\n\n') || '-');
       const reguDisplay = escapeHtml((st.regu || getGroupForDutyDate(st.tanggal)).toUpperCase());
 
-      if (activeUnitId === 'B9006PHA') {
+      if (targetUnitId === 'B9006PHA') {
         const rowsHtml = st.items.map((item, idx) => {
           let baikVal = '';
           let rusakVal = '';
@@ -4137,7 +4304,19 @@
       const finish = () => {
         if (!drawing) return;
         drawing = false;
-        getActiveState()[stateKey] = canvas.toDataURL('image/png');
+        getActiveState()[stateKey] = (() => {
+          try {
+            const tmp = document.createElement('canvas');
+            tmp.width = 420;
+            tmp.height = 168;
+            const tctx = tmp.getContext('2d');
+            tctx.drawImage(canvas, 0, 0, tmp.width, tmp.height);
+            const webp = tmp.toDataURL('image/webp', 0.75);
+            return webp.startsWith('data:image/webp') ? webp : tmp.toDataURL('image/png');
+          } catch (e) {
+            return canvas.toDataURL('image/png');
+          }
+        })();
         saveActiveState(false, { metaField: stateKey });
         updateOutputs();
       };
@@ -4598,7 +4777,27 @@
       }, true));
 
       // Tunggu Anonymous Auth selesai dulu sebelum membaca Firestore agar tidak kena permission-denied
+      // Pasang listener tombol modal pemberitahuan pruning cache lokal
+      const closePruneModal = (dismissSession = true) => {
+        if (dismissSession) pruneModalDismissedThisSession = true;
+        document.getElementById('pruneNoticeModal')?.classList.add('hidden');
+      };
+      document.getElementById('closePruneModalBtn')?.addEventListener('click', () => closePruneModal(true));
+      document.getElementById('pruneLaterBtn')?.addEventListener('click', () => closePruneModal(true));
+      document.getElementById('pruneDownloadAndCleanBtn')?.addEventListener('click', () => {
+        const list = pendingPruneEntries.slice();
+        closePruneModal(false);
+        downloadPruneArchiveAndClean(list, true);
+      });
+      document.getElementById('pruneCleanOnlyBtn')?.addEventListener('click', () => {
+        const list = pendingPruneEntries.slice();
+        closePruneModal(false);
+        downloadPruneArchiveAndClean(list, false);
+      });
+      setTimeout(() => pruneOldLocalStorage(35, false), 1500);
+
       authReadyPromise
+        .then(() => flushAllPendingOffline(false))
         .then(() => Promise.all(Object.keys(UNITS_CONFIG).map(loadStandardOverrides)))
         .then(() => listenDailyData(activeUnitId, getCurrentDutyDateISO()));
 
@@ -4622,7 +4821,7 @@
       document.getElementById('inputHari').addEventListener('input', (e) => {
         const st = getActiveState();
         st.hari = e.target.value;
-        saveActiveState();
+        saveActiveState(false, { metaField: 'hari' });
         renderHeaderAndMeta();
         updateOutputs();
       });
@@ -4632,7 +4831,7 @@
         btn.addEventListener('click', () => {
           const st = getActiveState();
           st.regu = getGroupForDutyDate(st.tanggal);
-          saveActiveState();
+          saveActiveState(false, { metaField: 'regu' });
           renderHeaderAndMeta();
           updateOutputs();
         });
@@ -5253,6 +5452,11 @@
         const waM = document.getElementById('waActionModal');
         if (waM && !waM.classList.contains('hidden')) {
           waM.classList.add('hidden');
+          lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
+        }
+        const pruneM = document.getElementById('pruneNoticeModal');
+        if (pruneM && !pruneM.classList.contains('hidden')) {
+          pruneM.classList.add('hidden');
           lastBackPressAt = 0; hideBackExitToast(); repushGuard(); return;
         }
         const editM = document.getElementById('editEquipmentModal');
