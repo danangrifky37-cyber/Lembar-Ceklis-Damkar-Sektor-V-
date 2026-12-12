@@ -1533,10 +1533,11 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Group / Regu Piket</label>
             <div class="grid grid-cols-3 gap-2" id="reguSelector">
-              <button type="button" data-regu="Group A" class="regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition-all">Group A</button>
-              <button type="button" data-regu="Group B" class="regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition-all">Group B</button>
-              <button type="button" data-regu="Group C" class="regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition-all">Group C</button>
+              <button type="button" data-regu="Group A" onclick="switchGroupReport('Group A')" class="regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition-all">Group A</button>
+              <button type="button" data-regu="Group B" onclick="switchGroupReport('Group B')" class="regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition-all">Group B</button>
+              <button type="button" data-regu="Group C" onclick="switchGroupReport('Group C')" class="regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition-all">Group C</button>
             </div>
+            <p id="reguSwitchHint" class="mt-1 text-[11px] text-slate-500">Klik Group A, B, atau C untuk melihat laporan masing-masing regu (di luar jam piket tetap terkunci).</p>
           </div>
 
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
@@ -3106,6 +3107,8 @@
       updateStatsAndProgress();
       renderEquipmentList();
       renderExtraNotes();
+      document.getElementById('karuNaikSignature')?._restore?.();
+      document.getElementById('karuLepasSignature')?._restore?.();
       showLockStatus();
       updateOutputs();
 
@@ -5014,19 +5017,20 @@
         return anchor;
       }
 
-      document.querySelectorAll('.regu-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetGroup = btn.dataset.regu;
-          const st = getActiveState();
-          const targetDate = getDutyDateForGroup(targetGroup, st.tanggal);
-          if (targetDate === st.tanggal) return;
-          listenDailyData(activeUnitId, targetDate);
-          const lockedNote = targetDate === getCurrentDutyDateISO()
-            ? 'piket aktif (dapat diisi)'
-            : 'terkunci (hanya baca)';
-          showToast(`Laporan ${targetGroup} (${formatIndonesianDate(targetDate)}) — ${lockedNote}`);
-        });
-      });
+      window.switchGroupReport = function(targetGroup) {
+        if (!targetGroup) return;
+        const st = getActiveState();
+        const targetDate = getDutyDateForGroup(targetGroup, st.tanggal);
+        if (targetDate === st.tanggal) {
+          renderHeaderAndMeta();
+          return;
+        }
+        listenDailyData(activeUnitId, targetDate);
+        const lockedNote = targetDate === getCurrentDutyDateISO()
+          ? 'piket aktif (dapat diisi)'
+          : 'terkunci (hanya baca)';
+        showToast(`Laporan ${targetGroup} (${formatIndonesianDate(targetDate)}) — ${lockedNote}`);
+      };
 
       // Input Nama Kepala Regu
       const bindMeta = (domId, prop) => {
