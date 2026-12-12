@@ -1918,6 +1918,7 @@
     function openTodayReportFromHome() {
       openScreen('report-screen');
       const todayDuty = typeof getCurrentDutyDateISO === 'function' ? getCurrentDutyDateISO() : getCurrentDutyDateISO();
+      if (typeof groupCycleAnchorDate !== 'undefined') groupCycleAnchorDate = todayDuty;
       const dateInput = document.getElementById('inputTanggal');
       if (dateInput && todayDuty) dateInput.value = todayDuty;
       if (typeof listenDailyData === 'function' && todayDuty) {
@@ -2412,6 +2413,7 @@
       }
       const dateInput = document.getElementById('inputTanggal');
       const targetDate = isoDate || (typeof getCurrentDutyDateISO === 'function' ? getCurrentDutyDateISO() : '');
+      if (typeof groupCycleAnchorDate !== 'undefined' && targetDate) groupCycleAnchorDate = targetDate;
       if (dateInput && targetDate) dateInput.value = targetDate;
       if (typeof listenDailyData === 'function' && unitId && targetDate) {
         listenDailyData(unitId, targetDate);
@@ -3074,6 +3076,14 @@
 
     // Dengarkan perubahan data secara real-time berdasarkan Unit & Tanggal aktif
     function listenDailyData(unitId, tanggal) {
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+      }
+      dirtyItemIds.clear();
+      deletedCustomIds.clear();
+      dirtyMetaFields.clear();
+
       if (unsubscribeLive) {
         unsubscribeLive();
         unsubscribeLive = null;
@@ -3305,6 +3315,39 @@
     // =========================================================================
     // 4. SINKRONISASI UI HEADER, FORM DATA PIKET & STATISTIK
     // =========================================================================
+    let groupCycleAnchorDate = null;
+
+    function getDutyDateForGroup(targetGroup, referenceDate) {
+      const todayDuty = getCurrentDutyDateISO();
+      const baseRef = groupCycleAnchorDate || referenceDate || todayDuty;
+      const twoDaysAgo = addDaysISO(todayDuty, -2);
+      const anchor = (baseRef >= twoDaysAgo && baseRef <= todayDuty) ? todayDuty : baseRef;
+      for (let offset = 0; offset >= -2; offset--) {
+        const candidate = addDaysISO(anchor, offset);
+        if (getGroupForDutyDate(candidate) === targetGroup) {
+          return candidate;
+        }
+      }
+      return anchor;
+    }
+
+    function switchGroupReport(targetGroup) {
+      if (!targetGroup) return;
+      const st = getActiveState();
+      if (!groupCycleAnchorDate) groupCycleAnchorDate = st.tanggal || getCurrentDutyDateISO();
+      const targetDate = getDutyDateForGroup(targetGroup, st.tanggal);
+      if (targetDate === st.tanggal) {
+        renderHeaderAndMeta();
+        return;
+      }
+      listenDailyData(activeUnitId, targetDate);
+      const lockedNote = targetDate === getCurrentDutyDateISO()
+        ? 'piket aktif (dapat diisi)'
+        : 'terkunci (hanya baca)';
+      showToast(`Laporan ${targetGroup} (${formatIndonesianDate(targetDate)}) — ${lockedNote}`);
+    }
+    window.switchGroupReport = switchGroupReport;
+
     function switchUnit(newUnitId) {
       if (!UNITS_CONFIG[newUnitId]) return;
       const currentDate = getActiveState().tanggal || getCurrentDutyDateISO();
@@ -3336,8 +3379,8 @@
         btn.title = `Klik untuk melihat laporan ${btn.dataset.regu}`;
         const selected = btn.dataset.regu === st.regu;
         btn.className = selected
-          ? 'regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-red-700 text-white border-red-700 shadow-xs transition-all'
-          : 'regu-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 transition-all';
+          ? 'regu-btn cursor-pointer py-2.5 px-2 rounded-xl text-xs font-bold border bg-red-700 text-white border-red-700 shadow-xs transition-all'
+          : 'regu-btn cursor-pointer py-2.5 px-2 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 transition-all';
       });
 
       const dayText = st.hari ? `${st.hari}, ` : '';
@@ -4991,6 +5034,7 @@
       // Input Tanggal -> muat/sinkronkan data sesuai tanggal yang dipilih
       document.getElementById('inputTanggal').addEventListener('change', (e) => {
         const selectedDate = e.target.value || getCurrentDutyDateISO();
+        groupCycleAnchorDate = selectedDate;
         listenDailyData(activeUnitId, selectedDate);
       });
 
@@ -5002,35 +5046,7 @@
         updateOutputs();
       });
 
-      // Pilih Group / Regu untuk melihat laporan tiap grup (grup di luar jam piket aktif tetap terkunci)
-      function getDutyDateForGroup(targetGroup, referenceDate) {
-        const todayDuty = getCurrentDutyDateISO();
-        const ref = referenceDate || todayDuty;
-        const twoDaysAgo = addDaysISO(todayDuty, -2);
-        const anchor = (ref >= twoDaysAgo && ref <= todayDuty) ? todayDuty : ref;
-        for (let offset = 0; offset >= -2; offset--) {
-          const candidate = addDaysISO(anchor, offset);
-          if (getGroupForDutyDate(candidate) === targetGroup) {
-            return candidate;
-          }
-        }
-        return anchor;
-      }
-
-      window.switchGroupReport = function(targetGroup) {
-        if (!targetGroup) return;
-        const st = getActiveState();
-        const targetDate = getDutyDateForGroup(targetGroup, st.tanggal);
-        if (targetDate === st.tanggal) {
-          renderHeaderAndMeta();
-          return;
-        }
-        listenDailyData(activeUnitId, targetDate);
-        const lockedNote = targetDate === getCurrentDutyDateISO()
-          ? 'piket aktif (dapat diisi)'
-          : 'terkunci (hanya baca)';
-        showToast(`Laporan ${targetGroup} (${formatIndonesianDate(targetDate)}) — ${lockedNote}`);
-      };
+      // Handler klik Group A/B/C dikelola oleh switchGroupReport() di scope global.
 
       // Input Nama Kepala Regu
       const bindMeta = (domId, prop) => {
