@@ -503,9 +503,8 @@
       }
     }
 
-    /* Ukuran F4 tetap eksplisit; navigasi dan dekorasi aplikasi tidak ikut tercetak. */
+    /* Navigasi dan dekorasi aplikasi tidak ikut tercetak; ukuran @page dikelola oleh #dynamicPageStyle. */
     @media print {
-      @page { size: 215mm 330mm; margin: 7mm 9mm; }
       body { padding: 0 !important; }
       .app-bottom-nav { display: none !important; }
     }
@@ -661,12 +660,28 @@
       border-color: rgba(255,241,0,.35) !important;
     }
 
-    /* Merah logo dipertahankan khusus untuk penanda kondisi bahaya/kerusakan. */
-    .text-red-600, .text-red-500 {
+    /* Merah logo dipertahankan khusus untuk penanda kondisi bahaya/kerusakan & tombol destruktif. */
+    .text-red-600, .text-red-500,
+    #statBadCard .text-red-700,
+    #equipmentList .text-red-700,
+    #calendarReportModal .text-red-700 {
       color: var(--brand-red) !important;
     }
-    .bg-red-500, .bg-red-600 {
+    #equipmentList .bg-red-50,
+    #equipmentList .bg-red-100,
+    #calendarReportModal .bg-red-100 {
+      background-color: #ffe4e6 !important;
+    }
+    #equipmentList .border-red-200,
+    #equipmentList .border-red-300,
+    #calendarReportModal .border-red-200 {
+      border-color: #fda4af !important;
+    }
+    .bg-red-500, .bg-red-600, #confirmResetBtn {
       background-color: var(--brand-red) !important;
+    }
+    #confirmResetBtn:hover {
+      background-color: #b91c1c !important;
     }
 
     @media (max-width: 380px) {
@@ -1584,14 +1599,14 @@
 
         <!-- Aksi Cepat 1-Klik -->
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" id="markAllNormalBtn" class="col-span-2 py-3 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-xs transition">
+          <button type="button" id="markAllNormalBtn" class="col-span-2 py-3 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>Cek Semua Baik</span>
           </button>
 
-          <button type="button" id="resetChecklistBtn" class="py-3 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition">
+          <button type="button" id="resetChecklistBtn" class="py-3 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -1713,7 +1728,7 @@
     <!-- =================================================================== -->
     <!-- MODAL QR CODE UNIT (UNTUK TEMPEL DI KOMPARTEMEN ARMADA)             -->
     <!-- =================================================================== -->
-    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
@@ -1775,7 +1790,7 @@
     </div>
 
     <!-- MODAL EDIT MASTER PERALATAN (STANDAR & TAMBAHAN) -->
-    <div id="editEquipmentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="editEquipmentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-extrabold text-slate-900 text-base">Edit Peralatan</h3>
@@ -1807,7 +1822,7 @@
     <!-- =================================================================== -->
     <!-- MODAL KONFIRMASI RESET CEKLIS (PENGGANTI confirm())                 -->
     <!-- =================================================================== -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
         <h3 id="confirmModalTitle" class="font-extrabold text-slate-900 text-base">Reset Ceklis Unit Ini?</h3>
         <p id="confirmModalMessage" class="text-xs text-slate-600 mt-1.5 leading-relaxed">
@@ -1824,24 +1839,7 @@
       </div>
     </div>
 
-    <!-- TOAST NOTIFIKASI (PENGGANTI alert()) -->
-    <div id="toastNotification" class="fixed left-1/2 -translate-x-1/2 z-[95] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 px-3 box-border">
-      <div class="bg-slate-900/95 backdrop-blur-md text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl flex items-start gap-2.5 border border-slate-700/90 max-w-full">
-        <span class="w-2 h-2 mt-1 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="toastMessage" class="leading-snug break-words min-w-0 flex-1 text-left">Notifikasi</span>
-      </div>
-    </div>
 
-    <div id="backExitToast" aria-live="polite" role="status">
-      <div class="flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/90 px-4 py-3 text-xs font-semibold text-white shadow-2xl backdrop-blur-xl">
-        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10">
-          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M12 8v4l2.5 2.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span>Tekan back sekali lagi untuk keluar</span>
-      </div>
-    </div>
 
   </div>
 
@@ -1882,6 +1880,25 @@
   
 
         </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI (PENGGANTI alert()) -->
+    <div id="toastNotification" class="fixed left-1/2 -translate-x-1/2 z-[95] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 px-3 box-border">
+      <div class="bg-slate-900/95 backdrop-blur-md text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl flex items-start gap-2.5 border border-slate-700/90 max-w-full">
+        <span class="w-2 h-2 mt-1 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toastMessage" class="leading-snug break-words min-w-0 flex-1 text-left">Notifikasi</span>
+      </div>
+    </div>
+
+    <div id="backExitToast" aria-live="polite" role="status">
+      <div class="flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/90 px-4 py-3 text-xs font-semibold text-white shadow-2xl backdrop-blur-xl">
+        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 8v4l2.5 2.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Tekan back sekali lagi untuk keluar</span>
       </div>
     </div>
 
@@ -1947,19 +1964,37 @@
       });
       activePortalScreen = null;
       previousPortalScreen = null;
+      if (typeof window.__refreshPortalTodayShift === 'function') {
+        window.__refreshPortalTodayShift();
+      }
+      // Bersihkan parameter ?unit= saat kembali ke Beranda agar refresh di Beranda tetap di Beranda
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('unit')) {
+          url.searchParams.delete('unit');
+          window.history.replaceState(window.history.state || {}, '', url.pathname + url.search + url.hash);
+        }
+      } catch (e) {}
     }
 
     function openTodayReportFromHome() {
       openScreen('report-screen');
-      const todayDuty = typeof getCurrentDutyDateISO === 'function' ? getCurrentDutyDateISO() : getCurrentDutyDateISO();
+      const todayDuty = getCurrentDutyDateISO();
       if (typeof groupCycleAnchorDate !== 'undefined') groupCycleAnchorDate = todayDuty;
       const dateInput = document.getElementById('inputTanggal');
       if (dateInput && todayDuty) dateInput.value = todayDuty;
+      if (typeof syncUrlParam === 'function' && typeof activeUnitId !== 'undefined') {
+        syncUrlParam(activeUnitId);
+      }
       if (typeof listenDailyData === 'function' && todayDuty) {
         const curState = typeof getActiveState === 'function' ? getActiveState() : null;
-        if (!curState || curState.tanggal !== todayDuty) {
+        const eqList = document.getElementById('equipmentList');
+        const listEmpty = !eqList || eqList.children.length === 0;
+        if (!curState || curState.tanggal !== todayDuty || listEmpty) {
           listenDailyData(activeUnitId, todayDuty);
         } else {
+          if (typeof renderHeaderAndMeta === 'function') renderHeaderAndMeta();
+          if (typeof updateStatsAndProgress === 'function') updateStatsAndProgress();
           if (typeof showLockStatus === 'function') showLockStatus();
         }
       }
@@ -2014,6 +2049,10 @@
         else if (!activePortalScreen) previousPortalScreen = null;
       }
       activePortalScreen = targetScreenId;
+
+      if (targetScreenId === 'calendar-screen' && typeof window.__syncCalendarToTodayIfRolledOver === 'function') {
+        window.__syncCalendarToTodayIfRolledOver();
+      }
 
       if (targetScreenId === 'report-screen') {
         const scroller = document.getElementById('report-app-scroll');
@@ -2107,7 +2146,9 @@
     function getCurrentDutyDateISO() {
       const x = jakartaParts();
       const today = `${x.year}-${x.month}-${x.day}`;
-      return (Number(x.hour) < 7 || (Number(x.hour) === 7 && Number(x.minute) < 30)) ? addDaysISO(today, -1) : today;
+      const hour = Number(x.hour) % 24;
+      const minute = Number(x.minute);
+      return (hour < 7 || (hour === 7 && minute < 30)) ? addDaysISO(today, -1) : today;
     }
     function getGroupForDutyDate(iso) {
       const [ay,am,ad] = SHIFT_ANCHOR_DATE.split('-').map(Number);
@@ -2477,7 +2518,7 @@
         openScreen('report-screen', { skipPush: hadModalState });
         if (hadModalState) {
           try {
-            history.replaceState({ portalScreen: 'report-screen', prev: 'calendar-screen' }, '', window.location.pathname + window.location.search + '#report-screen');
+            history.replaceState({ portalScreen: 'report-screen', prev: 'calendar-screen' }, '', window.location.pathname + window.location.search + '#p-report-screen');
           } catch (e) {}
         }
       }
@@ -2507,12 +2548,12 @@
     document.addEventListener('DOMContentLoaded', () => {
       selectedCalendarDate = calendarTodayISO();
       renderCalendarMonths();
-      // Perbarui sorotan tanggal piket hanya ketika tanggal operasional benar-benar berganti (07.30 WIB).
+      // Perbarui sorotan tanggal piket segera ketika tanggal operasional berganti (07.30 WIB) atau app dibuka kembali.
       let lastCalendarDutyDate = calendarTodayISO();
-      setInterval(() => {
+      function syncCalendarToTodayIfRolledOver() {
         const nowDutyDate = calendarTodayISO();
         if (nowDutyDate !== lastCalendarDutyDate) {
-          const wasOnPrevDuty = selectedCalendarDate === lastCalendarDutyDate;
+          const wasOnPrevDuty = !selectedCalendarDate || selectedCalendarDate === lastCalendarDutyDate;
           lastCalendarDutyDate = nowDutyDate;
           if (wasOnPrevDuty) {
             selectedCalendarDate = nowDutyDate;
@@ -2521,7 +2562,9 @@
           }
           renderCalendarMonths();
         }
-      }, 60000);
+      }
+      window.__syncCalendarToTodayIfRolledOver = syncCalendarToTodayIfRolledOver;
+      setInterval(syncCalendarToTodayIfRolledOver, 15000);
     });
   </script>
 
@@ -2780,14 +2823,26 @@
         console.warn('Gagal menyimpan cache master ke localStorage:', storageErr);
       }
       const active = unitStates[unitId];
-      if (active && Array.isArray(active.items)) {
-        active.items = active.items.filter(x => !x.custom || (master.customItems || []).some(y => String(y.id) === String(x.id)));
+      const isEditableActive = active && active.tanggal === getCurrentDutyDateISO();
+      if (isEditableActive && Array.isArray(active.items)) {
+        const customMap = new Map((master.customItems || []).map(y => [String(y.id), y]));
+        active.items = active.items.filter(x => !x.custom || customMap.has(String(x.id)));
         (master.customItems || []).forEach(x => {
-          if (!active.items.some(y => String(y.id) === String(x.id))) {
+          const existing = active.items.find(y => String(y.id) === String(x.id));
+          if (!existing) {
             active.items.push({...x, checked:false, status:'ada', condition:'baik', goodQty:x.qty, badQty:0, note:'', showNote:false, custom:true});
+          } else {
+            if (x.name && String(x.name).trim()) existing.name = String(x.name).trim();
+            if (x.unit && String(x.unit).trim()) existing.unit = String(x.unit).trim();
+            if (Number(x.qty) > 0 && !existing.checked) {
+              existing.qty = Number(x.qty);
+              existing.goodQty = existing.qty;
+              existing.badQty = 0;
+            }
           }
         });
         active.items.forEach(x => {
+          if (x.custom) return;
           const ov = overrides[x.id];
           if (ov) {
             if (ov.name && String(ov.name).trim()) x.name = String(ov.name).trim();
@@ -2882,7 +2937,7 @@
       } else if (reportMain && banner.parentElement !== reportMain) {
         reportMain.prepend(banner);
       }
-      banner.className = `w-full rounded-2xl border px-3.5 py-2.5 text-xs font-semibold leading-relaxed break-words shadow-2xs ${editable ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-900'}`;
+      banner.className = `w-full rounded-2xl border px-3.5 py-2.5 text-xs font-semibold leading-relaxed break-words shadow-sm ${editable ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-900'}`;
       banner.textContent = editable
         ? '🟢 Periode piket aktif — pengisian dapat dilakukan sampai pukul 07.30 WIB berikutnya.'
         : `🔒 Laporan ${formatIndonesianDate(getActiveState().tanggal)} terkunci (hanya baca). Pengisian hanya tersedia pada periode piket yang sedang berjalan.`;
@@ -3411,45 +3466,83 @@
         flushAllPendingOffline(false);
       }
     }
+    // Pantau pergantian shift otomatis (07.30 WIB) dan saat aplikasi dibuka kembali dari background/sleep
+    let lastKnownToday = getCurrentDutyDateISO();
+    let shiftCheckInFlight = false;
+    async function checkAndApplyDutyDateRollover(fromResume = false) {
+      if (shiftCheckInFlight) return;
+      shiftCheckInFlight = true;
+      try {
+        if (typeof window.__refreshPortalTodayShift === 'function') {
+          window.__refreshPortalTodayShift();
+        }
+        if (typeof window.__syncCalendarToTodayIfRolledOver === 'function') {
+          window.__syncCalendarToTodayIfRolledOver();
+        }
+        const currentToday = getCurrentDutyDateISO();
+        const pmEl = document.getElementById('printMonth');
+        if (pmEl && (!pmEl.value || pmEl.value === lastKnownToday.slice(0, 7))) {
+          pmEl.value = currentToday.slice(0, 7);
+        }
+        if (currentToday !== lastKnownToday) {
+          const prevToday = lastKnownToday;
+          lastKnownToday = currentToday;
+          const curSt = getActiveState();
+          if (!curSt || curSt.tanggal === prevToday) {
+            clearTimeout(syncTimer);
+            syncTimer = null;
+            try {
+              await flushAllPendingOffline(false, prevToday);
+            } catch (flushErr) {
+              console.warn('Flush sebelum pergantian shift gagal:', flushErr);
+            }
+            groupCycleAnchorDate = currentToday;
+            listenDailyData(activeUnitId, currentToday);
+            showToast('Hari & regu piket diperbarui otomatis');
+          } else {
+            showLockStatus();
+          }
+        } else if (fromResume) {
+          const curSt = getActiveState();
+          if (curSt && curSt.tanggal) {
+            renderHeaderAndMeta();
+          }
+        }
+      } finally {
+        shiftCheckInFlight = false;
+      }
+    }
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         flushPendingOnLeave();
       } else if (document.visibilityState === 'visible') {
+        checkAndApplyDutyDateRollover(true);
         flushAllPendingOffline(false);
       }
     });
+    window.addEventListener('pageshow', () => {
+      checkAndApplyDutyDateRollover(true);
+    });
+    window.addEventListener('focus', () => {
+      checkAndApplyDutyDateRollover(true);
+    });
     window.addEventListener('pagehide', flushPendingOnLeave);
-
-    // Pantau pergantian shift otomatis setiap 30 detik (07.30 WIB)
-    let lastKnownToday = getCurrentDutyDateISO();
-    setInterval(async () => {
-      const currentToday = getCurrentDutyDateISO();
-      if (currentToday !== lastKnownToday) {
-        const prevToday = lastKnownToday;
-        lastKnownToday = currentToday;
-        if (getActiveState().tanggal === prevToday) {
-          clearTimeout(syncTimer);
-          syncTimer = null;
-          try {
-            await flushAllPendingOffline(false, prevToday);
-          } catch (flushErr) {
-            console.warn('Flush sebelum pergantian shift gagal:', flushErr);
-          }
-          listenDailyData(activeUnitId, currentToday);
-          showToast('Hari berganti: Lembar ceklis baru disiapkan otomatis');
-        }
-      }
-    }, 30000);
+    setInterval(() => { checkAndApplyDutyDateRollover(false); }, 15000);
 
     function detectUnitFromURL() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const paramUnit = (params.get('unit') || '').toUpperCase().replace(/\s+/g, '');
+        const rawParam = params.get('unit');
+        if (!rawParam) return false;
+        const paramUnit = rawParam.toUpperCase().replace(/\s+/g, '');
         if (UNITS_CONFIG[paramUnit]) {
           activeUnitId = paramUnit;
           qrModalUnitId = paramUnit;
+          return true;
         }
       } catch (e) {}
+      return false;
     }
 
     function syncUrlParam(unitId) {
@@ -3503,6 +3596,13 @@
         renderHeaderAndMeta();
         return;
       }
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+      }
+      if (isCurrentShiftEditable()) {
+        flushAllPendingOffline(false, st.tanggal);
+      }
       listenDailyData(activeUnitId, targetDate);
       const lockedNote = targetDate === getCurrentDutyDateISO()
         ? 'piket aktif (dapat diisi)'
@@ -3553,7 +3653,7 @@
         btn.title = `Klik untuk melihat laporan ${btn.dataset.regu}`;
         const selected = btn.dataset.regu === st.regu;
         btn.className = selected
-          ? 'regu-btn cursor-pointer py-2.5 px-2 rounded-xl text-xs font-bold border bg-red-700 text-white border-red-700 shadow-xs transition-all'
+          ? 'regu-btn cursor-pointer py-2.5 px-2 rounded-xl text-xs font-bold border bg-red-700 text-white border-red-700 shadow-sm transition-all'
           : 'regu-btn cursor-pointer py-2.5 px-2 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 transition-all';
       });
 
@@ -3594,7 +3694,7 @@
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const active = btn.dataset.filter === currentFilter;
         btn.className = active
-          ? 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-white shadow-xs transition'
+          ? 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-white shadow-sm transition'
           : 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
       });
 
@@ -3668,9 +3768,9 @@
 
           controlsHtml = `
             <div class="grid grid-cols-2 gap-2 mt-3">
-              <button type="button" onclick="setUnit1Condition(${item.id}, 'baik')" class="min-h-[42px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-97 ${
+              <button type="button" onclick="setUnit1Condition(${item.id}, 'baik')" class="min-h-[42px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${
                 baikActive
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
               }">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -3679,9 +3779,9 @@
                 Baik (${item.qty})
               </button>
 
-              <button type="button" onclick="setUnit1Condition(${item.id}, 'rusak')" class="min-h-[42px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-97 ${
+              <button type="button" onclick="setUnit1Condition(${item.id}, 'rusak')" class="min-h-[42px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${
                 rusakActive
-                  ? 'bg-red-600 text-white border-red-600 shadow-xs'
+                  ? 'bg-red-600 text-white border-red-600 shadow-sm'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50'
               }">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -3702,16 +3802,16 @@
               <div class="bg-slate-50 p-2 rounded-xl border border-slate-200/80">
                 <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Status Keberadaan</div>
                 <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" onclick="setUnit2Status(${item.id}, 'ada')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-97 ${
+                  <button type="button" onclick="setUnit2Status(${item.id}, 'ada')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-95 ${
                     adaActive
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
                   }">
                     Ada
                   </button>
-                  <button type="button" onclick="setUnit2Status(${item.id}, 'tdk_ada')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-97 ${
+                  <button type="button" onclick="setUnit2Status(${item.id}, 'tdk_ada')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-95 ${
                     tdkAdaActive
-                      ? 'bg-red-600 text-white border-red-600 shadow-2xs'
+                      ? 'bg-red-600 text-white border-red-600 shadow-sm'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50'
                   }">
                     Tdk Ada
@@ -3722,16 +3822,16 @@
               <div class="bg-slate-50 p-2 rounded-xl border border-slate-200/80 ${tdkAdaActive ? 'opacity-50' : ''}">
                 <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kondisi Fisik</div>
                 <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" onclick="setUnit2Condition(${item.id}, 'baik')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-97 ${
+                  <button type="button" onclick="setUnit2Condition(${item.id}, 'baik')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-95 ${
                     baikActive
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
                   }">
                     Baik
                   </button>
-                  <button type="button" onclick="setUnit2Condition(${item.id}, 'rusak')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-97 ${
+                  <button type="button" onclick="setUnit2Condition(${item.id}, 'rusak')" class="min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-95 ${
                     rusakActive
-                      ? 'bg-red-600 text-white border-red-600 shadow-2xs'
+                      ? 'bg-red-600 text-white border-red-600 shadow-sm'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50'
                   }">
                     Rusak
@@ -3755,7 +3855,7 @@
         );
 
         return `
-          <article class="rounded-2xl border p-3.5 shadow-2xs transition-all ${cardClass}">
+          <article class="rounded-2xl border p-3.5 shadow-sm transition-all ${cardClass}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2.5 min-w-0">
                 <span class="font-mono text-xs font-extrabold px-2 py-1 rounded-lg shrink-0 mt-0.5 ${badgeClass}">
@@ -3990,6 +4090,9 @@
       if (btnEl) btnEl.textContent = confirmText || 'Ya, Lanjutkan';
       activeConfirmCallback = onConfirm;
       modal.classList.remove('hidden');
+      if (typeof pushPortalHistoryState === 'function') {
+        pushPortalHistoryState({ portalModal: 'confirmModal' }, 'konfirmasi');
+      }
     }
 
     window.removeCustomEquipment = function(id) {
@@ -4346,14 +4449,14 @@
         sendBtn.disabled = !ready;
         sendBtn.setAttribute('aria-disabled', String(!ready));
         sendBtn.className = ready
-          ? 'w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition'
+          ? 'w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition'
           : 'w-full py-3.5 px-4 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-not-allowed transition';
       }
       if (copyBtn) {
         copyBtn.disabled = !ready;
         copyBtn.setAttribute('aria-disabled', String(!ready));
         copyBtn.className = ready
-          ? 'w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-2 transition'
+          ? 'w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold text-sm flex items-center justify-center gap-2 transition'
           : 'w-full py-3.5 px-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed transition';
       }
       if (label) label.textContent = ready ? 'Kirim ke WhatsApp' : `Selesai ${checked}/${total} alat`;
@@ -4614,7 +4717,7 @@
       document.querySelectorAll('.qr-tab-btn').forEach(btn => {
         const active = btn.dataset.qrUnit === qrModalUnitId;
         btn.className = active
-          ? 'qr-tab-btn py-2 px-2.5 rounded-xl text-xs font-bold border bg-red-700 text-white border-red-700 shadow-2xs transition'
+          ? 'qr-tab-btn py-2 px-2.5 rounded-xl text-xs font-bold border bg-red-700 text-white border-red-700 shadow-sm transition'
           : 'qr-tab-btn py-2 px-2.5 rounded-xl text-xs font-bold border bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 transition';
       });
 
@@ -5238,8 +5341,10 @@
     // 11. INISIALISASI EVENT LISTENERS
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
-      detectUnitFromURL();
-      syncUrlParam(activeUnitId);
+      const openedViaQrUnit = detectUnitFromURL();
+      if (openedViaQrUnit) {
+        syncUrlParam(activeUnitId);
+      }
 
       // Penguncian sisi aplikasi: periode selain shift aktif hanya dapat dibaca.
       const isAllowedWhileLocked = el => !!(
@@ -5285,14 +5390,55 @@
         }
       }, true));
 
-      // Tunggu Anonymous Auth selesai dulu sebelum membaca Firestore agar tidak kena permission-denied
       // Bersihkan cache lokal lama (>30 hari yang sudah tersinkron) secara otomatis di latar belakang
       pruneOldLocalStorage(30);
 
+      // Render segera tanggal, hari, regu piket, dan data lokal tanpa menunggu koneksi/auth cloud
+      const initialDutyDate = getCurrentDutyDateISO();
+      lastKnownToday = initialDutyDate;
+      groupCycleAnchorDate = initialDutyDate;
+      if (typeof window.__refreshPortalTodayShift === 'function') {
+        window.__refreshPortalTodayShift();
+      }
+      Object.keys(UNITS_CONFIG).forEach(uId => {
+        try {
+          const cachedMaster = JSON.parse(localStorage.getItem(STANDARD_PREFIX + uId) || 'null');
+          if (cachedMaster) applyMasterData(uId, cachedMaster);
+        } catch (e) {}
+      });
+      try {
+        const initDocId = getDailyDocId(activeUnitId, initialDutyDate);
+        const initCached = localStorage.getItem(STORAGE_PREFIX + initDocId);
+        if (initCached) {
+          const parsed = JSON.parse(initCached);
+          if (parsed && Array.isArray(parsed.items)) unitStates[activeUnitId] = parsed;
+        } else {
+          unitStates[activeUnitId] = createInitialUnitState(activeUnitId, initialDutyDate);
+        }
+      } catch (e) {
+        unitStates[activeUnitId] = createInitialUnitState(activeUnitId, initialDutyDate);
+      }
+      unitStates[activeUnitId].regu = getGroupForDutyDate(initialDutyDate);
+      renderHeaderAndMeta();
+      updateStatsAndProgress();
+      renderEquipmentList();
+      renderExtraNotes();
+      showLockStatus();
+      updateOutputs();
+
+      // Jika dibuka lewat scan QR Code (?unit=...), langsung tampilkan lembar ceklis unit yang dipindai
+      if (openedViaQrUnit) {
+        openScreen('report-screen', { skipPush: true });
+      }
+
+      // Setelah Anonymous Auth siap, sinkronkan antrean offline, master cloud, dan listener real-time
       authReadyPromise
         .then(() => flushAllPendingOffline(false))
         .then(() => Promise.all(Object.keys(UNITS_CONFIG).map(loadStandardOverrides)))
-        .then(() => listenDailyData(activeUnitId, getCurrentDutyDateISO()));
+        .then(() => {
+          const targetDate = (getActiveState() && getActiveState().tanggal) || getCurrentDutyDateISO();
+          listenDailyData(activeUnitId, targetDate);
+        });
 
       // Pemilih Multi-Unit
       document.getElementById('unitSelector').addEventListener('change', (e) => {
@@ -5305,9 +5451,17 @@
         document.getElementById('metaChevron').classList.toggle('rotate-180');
       });
 
-      // Input Tanggal -> muat/sinkronkan data sesuai tanggal yang dipilih
+      // Input Tanggal -> flush perubahan aktif lalu muat/sinkronkan data sesuai tanggal yang dipilih
       document.getElementById('inputTanggal').addEventListener('change', (e) => {
+        const prevDate = (getActiveState() && getActiveState().tanggal) || getCurrentDutyDateISO();
         const selectedDate = e.target.value || getCurrentDutyDateISO();
+        if (syncTimer) {
+          clearTimeout(syncTimer);
+          syncTimer = null;
+        }
+        if (isCurrentShiftEditable()) {
+          flushAllPendingOffline(false, prevDate);
+        }
         groupCycleAnchorDate = selectedDate;
         listenDailyData(activeUnitId, selectedDate);
       });
@@ -5415,15 +5569,20 @@
         );
       });
 
-      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      const closeConfirmModalSafely = () => {
+        const wasOpen = !confirmModal.classList.contains('hidden');
         activeConfirmCallback = null;
         confirmModal.classList.add('hidden');
-      });
+        if (wasOpen && history.state && history.state.portalModal === 'confirmModal') {
+          popPortalHistorySilently();
+        }
+      };
+
+      document.getElementById('cancelResetBtn').addEventListener('click', closeConfirmModalSafely);
 
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
         const cb = activeConfirmCallback;
-        activeConfirmCallback = null;
-        confirmModal.classList.add('hidden');
+        closeConfirmModalSafely();
         if (typeof cb === 'function') cb();
       });
 
@@ -5688,11 +5847,18 @@
           unitSel.value = item.unit || 'Buah';
         }
         editEquipModal.classList.remove('hidden');
+        if (typeof pushPortalHistoryState === 'function') {
+          pushPortalHistoryState({ portalModal: 'editEquipmentModal' }, 'edit-alat');
+        }
       };
 
       const closeEditEquipModal = () => {
+        const wasOpen = editEquipModal && !editEquipModal.classList.contains('hidden');
         editingEquipmentId = null;
         if (editEquipModal) editEquipModal.classList.add('hidden');
+        if (wasOpen && history.state && history.state.portalModal === 'editEquipmentModal') {
+          popPortalHistorySilently();
+        }
       };
       document.getElementById('closeEditEquipmentBtn')?.addEventListener('click', closeEditEquipModal);
       document.getElementById('cancelEditEquipmentBtn')?.addEventListener('click', closeEditEquipModal);
@@ -5709,7 +5875,9 @@
           item.name = newName;
           item.qty = newQty;
           item.unit = newUnit;
-          if (!item.checked || item.condition === 'baik') {
+          if (item.checked && item.status === 'tdk_ada') {
+            item.goodQty = 0; item.badQty = newQty;
+          } else if (!item.checked || item.condition === 'baik') {
             item.goodQty = newQty; item.badQty = 0;
           } else {
             item.badQty = Math.min(item.badQty || 0, newQty);
@@ -5775,8 +5943,9 @@
             }
           }
 
+          const exportHtmlSnapshot = pc.innerHTML;
           pc.classList.remove('hidden');
-          showReportPreview(pc, description, { filename, format, landscape, scale });
+          showReportPreview(pc, description, { filename, format, landscape, scale, html: exportHtmlSnapshot });
           pc.classList.add('hidden');
         } catch(e) {
           console.error('Gagal menyiapkan pratinjau laporan:', e);
@@ -5793,6 +5962,7 @@
         confirmBtn.disabled = true;
         confirmBtn.textContent = 'Menyiapkan unduhan...';
         try {
+          if (job.html) pc.innerHTML = job.html;
           pc.classList.remove('hidden');
           if (job.format === 'jpg') {
             await downloadJpg(pc, job.filename, job.scale, job.landscape);
@@ -5800,6 +5970,7 @@
             await downloadPdfF4(pc, job.filename, job.landscape);
           }
           pc.classList.add('hidden');
+          renderOfficialPrintLayout();
           closeReportPreview();
         } catch(e) {
           console.error('Gagal mengunduh laporan:', e);
@@ -5873,6 +6044,9 @@
       try {
         const cleanBase = window.location.pathname + window.location.search;
         history.replaceState({ portalBase: true }, '', cleanBase);
+        if (openedViaQrUnit) {
+          pushPortalHistoryState({ portalScreen: 'report-screen', prev: 'home' }, 'report-screen');
+        }
       } catch (e) {}
 
       let exitGuardArmed = false;
@@ -6031,8 +6205,9 @@
     if (captionEl) captionEl.textContent = `${groupLabel} bertugas (piket 07.30 WIB)`;
   }
 
+  window.__refreshPortalTodayShift = updatePortalTodayShift;
   updatePortalTodayShift();
-  setInterval(updatePortalTodayShift, 60000);
+  setInterval(updatePortalTodayShift, 15000);
 })();
 </script>
 
