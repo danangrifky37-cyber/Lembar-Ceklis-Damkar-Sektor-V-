@@ -1967,11 +1967,12 @@
       if (typeof window.__refreshPortalTodayShift === 'function') {
         window.__refreshPortalTodayShift();
       }
-      // Bersihkan parameter ?unit= saat kembali ke Beranda agar refresh di Beranda tetap di Beranda
+      // Bersihkan parameter ?unit= dan ?qr= saat kembali ke Beranda agar refresh di Beranda tetap di Beranda
       try {
         const url = new URL(window.location.href);
-        if (url.searchParams.has('unit')) {
+        if (url.searchParams.has('unit') || url.searchParams.has('qr')) {
           url.searchParams.delete('unit');
+          url.searchParams.delete('qr');
           window.history.replaceState(window.history.state || {}, '', url.pathname + url.search + url.hash);
         }
       } catch (e) {}
@@ -3559,11 +3560,25 @@
 
     function detectUnitFromURL() {
       try {
-        let rawParam = new URLSearchParams(window.location.search).get('unit');
-        if (!rawParam && window.location.hash && window.location.hash.includes('?')) {
-          rawParam = new URLSearchParams(window.location.hash.slice(window.location.hash.indexOf('?'))).get('unit');
-        }
+        const searchParams = new URLSearchParams(window.location.search);
+        const hashStr = String(window.location.hash || '');
+        const hashQueryIdx = hashStr.indexOf('?');
+        const hashParams = hashQueryIdx >= 0 ? new URLSearchParams(hashStr.slice(hashQueryIdx)) : null;
+
+        const rawParam = searchParams.get('unit') || (hashParams ? hashParams.get('unit') : null);
         if (!rawParam) return false;
+
+        const qrFlag = searchParams.get('qr') || (hashParams ? hashParams.get('qr') : null);
+        const isExplicitQr = qrFlag === '1' || qrFlag === 'true';
+        const hashName = (hashQueryIdx >= 0 ? hashStr.slice(0, hashQueryIdx) : hashStr).toLowerCase();
+        const isPortalNavigationHash = /^#(p-|home$|report-screen$|calendar-screen$)/.test(hashName);
+
+        // Jika dibuka dari tautan biasa/bookmark dengan hash layar (mis. ?unit=B9006PHA#p-report-screen)
+        // tanpa penanda QR (?qr=1), tetap arahkan ke Beranda (Home) dan bukan langsung ke lembar laporan.
+        if (isPortalNavigationHash && !isExplicitQr) {
+          return false;
+        }
+
         const paramUnit = rawParam.toUpperCase().replace(/\s+/g, '');
         if (UNITS_CONFIG[paramUnit]) {
           activeUnitId = paramUnit;
@@ -3578,6 +3593,7 @@
       try {
         const url = new URL(window.location.href);
         url.searchParams.set('unit', unitId);
+        url.searchParams.delete('qr');
         window.history.replaceState(window.history.state || {}, '', url.toString());
       } catch (e) {}
     }
@@ -4736,7 +4752,7 @@
       const inputEl = document.getElementById('qrBaseUrlInput');
       let base = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : getDefaultBaseUrl();
       base = base.split('#')[0].split('?')[0];
-      return `${base}?unit=${unitId}`;
+      return `${base}?unit=${unitId}&qr=1`;
     }
 
     function renderQrModalContent() {
@@ -6090,13 +6106,16 @@
         if (openedViaQrUnit) {
           const homeUrl = new URL(window.location.href);
           homeUrl.searchParams.delete('unit');
+          homeUrl.searchParams.delete('qr');
           history.replaceState({ portalBase: true }, '', homeUrl.pathname + homeUrl.search);
           const qrReportUrl = `${window.location.pathname}?unit=${encodeURIComponent(activeUnitId)}#p-report-screen`;
           history.pushState({ portalScreen: 'report-screen', prev: 'home' }, '', qrReportUrl);
           portalScreenHistoryDepth++;
         } else {
-          const cleanBase = window.location.pathname + window.location.search;
-          history.replaceState({ portalBase: true }, '', cleanBase);
+          const cleanHomeUrl = new URL(window.location.href);
+          cleanHomeUrl.searchParams.delete('unit');
+          cleanHomeUrl.searchParams.delete('qr');
+          history.replaceState({ portalBase: true }, '', cleanHomeUrl.pathname + cleanHomeUrl.search);
         }
       } catch (e) {}
 
