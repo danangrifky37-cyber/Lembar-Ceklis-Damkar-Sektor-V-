@@ -2143,6 +2143,10 @@
       const dt = new Date(Date.UTC(y, m - 1, d + amount));
       return dt.toISOString().slice(0,10);
     }
+    function getCurrentCalendarDateISO() {
+      const x = jakartaParts();
+      return `${x.year}-${x.month}-${x.day}`;
+    }
     function getCurrentDutyDateISO() {
       const x = jakartaParts();
       const today = `${x.year}-${x.month}-${x.day}`;
@@ -2161,7 +2165,7 @@
       return `${year}-${String(month + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     }
     function calendarTodayISO() {
-      return getCurrentDutyDateISO();
+      return getCurrentCalendarDateISO();
     }
     function getReserveInfo(year, month, day) {
       // Cadangan hanya masuk pada hari Selasa (2), Rabu (3), dan Kamis (4),
@@ -2189,21 +2193,26 @@
       const firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
       const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
       const todayISO = calendarTodayISO();
+      const activeDutyISO = getCurrentDutyDateISO();
       let html = `<section class="month-panel"><div class="month-title">${MONTH_NAMES[month]} ${year}</div><div class="weekday-row grid grid-cols-7 text-center"><div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div></div><div class="days-grid grid grid-cols-7">`;
       for (let i=0;i<firstDay;i++) html += `<div class="calendar-day-empty w-full"></div>`;
       for (let day=1;day<=daysInMonth;day++) {
         const shift = getShiftInfo(year,month,day);
         const iso = calendarISO(year,month,day);
         const isToday = iso === todayISO;
+        const isActiveDutyCarryover = (activeDutyISO !== todayISO) && (iso === activeDutyISO);
         const isSelected = iso === (selectedCalendarDate || todayISO);
-        const glow = isToday ? 'ring-[3px] ring-cyan-200 shadow-[0_0_8px_#67e8f9,0_0_18px_#22d3ee,0_0_30px_rgba(34,211,238,.65)] z-10 scale-[.96]' : '';
+        const glow = isToday
+          ? 'ring-[3px] ring-cyan-200 shadow-[0_0_8px_#67e8f9,0_0_18px_#22d3ee,0_0_30px_rgba(34,211,238,.65)] z-10 scale-[.96]'
+          : (isActiveDutyCarryover ? 'ring-2 ring-emerald-300/90 z-[5]' : '');
         const selected = isSelected ? 'outline outline-2 outline-yellow-200 outline-offset-[-3px]' : '';
         const reserveGroup = getReserveInfo(year,month,day);
         const reserveBadge = reserveGroup
           ? `<div class="calendar-reserve-label" aria-hidden="true"><span>Cadangan</span><strong>Group ${reserveGroup}</strong></div>`
           : '';
         const reserveLabel = reserveGroup ? `, Cadangan Group ${reserveGroup}` : '';
-        html += `<button type="button" data-calendar-date="${iso}" onclick="selectCalendarDate('${iso}')" aria-label="${day} ${MONTH_NAMES[month]} ${year}, Regu ${shift.group}${reserveLabel}" title="${calendarDateLabel(iso)} — Regu ${shift.group}${reserveLabel}" class="${shift.bg} calendar-day-cell w-full relative rounded-lg text-left overflow-hidden ${glow} ${selected} active:scale-95 transition-transform"><div class="calendar-cell-top"><span class="calendar-day-number">${day}</span><span class="calendar-shift-group">${shift.group}</span></div>${reserveBadge}</button>`;
+        const dutyNote = isActiveDutyCarryover ? ' • Piket aktif s/d 07.30 WIB' : '';
+        html += `<button type="button" data-calendar-date="${iso}" onclick="selectCalendarDate('${iso}')" aria-label="${day} ${MONTH_NAMES[month]} ${year}, Regu ${shift.group}${reserveLabel}${dutyNote}" title="${calendarDateLabel(iso)} — Regu ${shift.group}${reserveLabel}${dutyNote}" class="${shift.bg} calendar-day-cell w-full relative rounded-lg text-left overflow-hidden ${glow} ${selected} active:scale-95 transition-transform"><div class="calendar-cell-top"><span class="calendar-day-number">${day}</span><span class="calendar-shift-group">${shift.group}</span></div>${reserveBadge}</button>`;
       }
       const remainder = (firstDay + daysInMonth) % 7;
       if (remainder) for (let i=0;i<7-remainder;i++) html += `<div class="calendar-day-empty w-full"></div>`;
@@ -2548,17 +2557,20 @@
     document.addEventListener('DOMContentLoaded', () => {
       selectedCalendarDate = calendarTodayISO();
       renderCalendarMonths();
-      // Perbarui sorotan tanggal piket segera ketika tanggal operasional berganti (07.30 WIB) atau app dibuka kembali.
-      let lastCalendarDutyDate = calendarTodayISO();
+      // Perbarui sorotan kalender segera saat berganti tanggal kalender (00.00 WIB) maupun shift piket (07.30 WIB).
+      let lastCalendarTodayDate = calendarTodayISO();
+      let lastCalendarDutyDate = getCurrentDutyDateISO();
       function syncCalendarToTodayIfRolledOver() {
-        const nowDutyDate = calendarTodayISO();
-        if (nowDutyDate !== lastCalendarDutyDate) {
-          const wasOnPrevDuty = !selectedCalendarDate || selectedCalendarDate === lastCalendarDutyDate;
+        const nowCalDate = calendarTodayISO();
+        const nowDutyDate = getCurrentDutyDateISO();
+        if (nowCalDate !== lastCalendarTodayDate || nowDutyDate !== lastCalendarDutyDate) {
+          const wasOnPrevToday = !selectedCalendarDate || selectedCalendarDate === lastCalendarTodayDate;
+          lastCalendarTodayDate = nowCalDate;
           lastCalendarDutyDate = nowDutyDate;
-          if (wasOnPrevDuty) {
-            selectedCalendarDate = nowDutyDate;
-            selectedCalendarYear = Number(nowDutyDate.slice(0, 4));
-            selectedCalendarMonth = Number(nowDutyDate.slice(5, 7)) - 1;
+          if (wasOnPrevToday) {
+            selectedCalendarDate = nowCalDate;
+            selectedCalendarYear = Number(nowCalDate.slice(0, 4));
+            selectedCalendarMonth = Number(nowCalDate.slice(5, 7)) - 1;
           }
           renderCalendarMonths();
         }
@@ -2938,9 +2950,19 @@
         reportMain.prepend(banner);
       }
       banner.className = `w-full rounded-2xl border px-3.5 py-2.5 text-xs font-semibold leading-relaxed break-words shadow-sm ${editable ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-900'}`;
-      banner.textContent = editable
-        ? '🟢 Periode piket aktif — pengisian dapat dilakukan sampai pukul 07.30 WIB berikutnya.'
-        : `🔒 Laporan ${formatIndonesianDate(getActiveState().tanggal)} terkunci (hanya baca). Pengisian hanya tersedia pada periode piket yang sedang berjalan.`;
+      const calNow = getCurrentCalendarDateISO();
+      const dutyNow = getCurrentDutyDateISO();
+      const isPreHandoverMorning = editable && calNow !== dutyNow;
+      if (isPreHandoverMorning) {
+        const activeGrp = getGroupForDutyDate(dutyNow);
+        const nextGrp = getGroupForDutyDate(calNow);
+        const nowClock = formatTimeWIB(new Date());
+        banner.textContent = `🟢 Piket aktif ${activeGrp} (${getIndonesianDayName(dutyNow)}, ${formatIndonesianDate(dutyNow)} s/d 07.30 WIB) • Sekarang ${getIndonesianDayName(calNow)}, ${formatIndonesianDate(calNow)} (${nowClock}). Lembar ${nextGrp} otomatis aktif pukul 07.30 WIB.`;
+      } else {
+        banner.textContent = editable
+          ? `🟢 Periode piket aktif (${getGroupForDutyDate(dutyNow)}) — pengisian dapat dilakukan sampai pukul 07.30 WIB berikutnya.`
+          : `🔒 Laporan ${formatIndonesianDate(getActiveState().tanggal)} terkunci (hanya baca). Pengisian hanya tersedia pada periode piket yang sedang berjalan.`;
+      }
 
       const readOnlyIds = ['karuNaikNama', 'karuLepasNama', 'generalRemarks', 'newEquipmentName', 'newEquipmentQty'];
       readOnlyIds.forEach(id => {
@@ -3468,6 +3490,7 @@
     }
     // Pantau pergantian shift otomatis (07.30 WIB) dan saat aplikasi dibuka kembali dari background/sleep
     let lastKnownToday = getCurrentDutyDateISO();
+    let lastKnownCalendarDate = getCurrentCalendarDateISO();
     let shiftCheckInFlight = false;
     async function checkAndApplyDutyDateRollover(fromResume = false) {
       if (shiftCheckInFlight) return;
@@ -3480,6 +3503,10 @@
           window.__syncCalendarToTodayIfRolledOver();
         }
         const currentToday = getCurrentDutyDateISO();
+        const currentCalDate = getCurrentCalendarDateISO();
+        const calChanged = currentCalDate !== lastKnownCalendarDate;
+        if (calChanged) lastKnownCalendarDate = currentCalDate;
+
         const pmEl = document.getElementById('printMonth');
         if (pmEl && (!pmEl.value || pmEl.value === lastKnownToday.slice(0, 7))) {
           pmEl.value = currentToday.slice(0, 7);
@@ -3498,11 +3525,11 @@
             }
             groupCycleAnchorDate = currentToday;
             listenDailyData(activeUnitId, currentToday);
-            showToast('Hari & regu piket diperbarui otomatis');
+            showToast(`Shift berganti otomatis ke ${getGroupForDutyDate(currentToday)} (${formatIndonesianDate(currentToday)})`);
           } else {
             showLockStatus();
           }
-        } else if (fromResume) {
+        } else if (fromResume || calChanged || currentCalDate !== currentToday) {
           const curSt = getActiveState();
           if (curSt && curSt.tanggal) {
             renderHeaderAndMeta();
@@ -3532,8 +3559,10 @@
 
     function detectUnitFromURL() {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const rawParam = params.get('unit');
+        let rawParam = new URLSearchParams(window.location.search).get('unit');
+        if (!rawParam && window.location.hash && window.location.hash.includes('?')) {
+          rawParam = new URLSearchParams(window.location.hash.slice(window.location.hash.indexOf('?'))).get('unit');
+        }
         if (!rawParam) return false;
         const paramUnit = rawParam.toUpperCase().replace(/\s+/g, '');
         if (UNITS_CONFIG[paramUnit]) {
@@ -3639,6 +3668,7 @@
       document.getElementById('unitSelector').value = activeUnitId;
       document.getElementById('headerUnitSubtitle').textContent = `${cfg.pos} • ${cfg.jenisKdo}`;
 
+      if (st.tanggal) st.hari = getIndonesianDayName(st.tanggal);
       document.getElementById('inputTanggal').value = st.tanggal;
       document.getElementById('inputHari').value = st.hari;
 
@@ -4705,7 +4735,7 @@
     function getFullUnitShareUrl(unitId) {
       const inputEl = document.getElementById('qrBaseUrlInput');
       let base = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : getDefaultBaseUrl();
-      base = base.split('?')[0];
+      base = base.split('#')[0].split('?')[0];
       return `${base}?unit=${unitId}`;
     }
 
@@ -5188,7 +5218,7 @@
       await ensureSignedIn();
       const [y,m] = ym.split('-').map(Number);
       const start = ym + '-01';
-      const lastDay = new Date(y, m, 0).getDate();
+      const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
       const end = `${ym}-${String(lastDay).padStart(2, '0')}`;
       try {
         const snap = await db.collection('ceklis_harian').where('tanggal', '>=', start).where('tanggal', '<=', end).get();
@@ -5447,8 +5477,13 @@
 
       // Toggle kartu data piket
       document.getElementById('toggleMetaBtn').addEventListener('click', () => {
-        document.getElementById('metaFormContainer').classList.toggle('hidden');
+        const container = document.getElementById('metaFormContainer');
+        const isNowHidden = container.classList.toggle('hidden');
         document.getElementById('metaChevron').classList.toggle('rotate-180');
+        if (!isNowHidden) {
+          document.getElementById('karuNaikSignature')?._restore?.();
+          document.getElementById('karuLepasSignature')?._restore?.();
+        }
       });
 
       // Input Tanggal -> flush perubahan aktif lalu muat/sinkronkan data sesuai tanggal yang dipilih
@@ -5579,6 +5614,9 @@
       };
 
       document.getElementById('cancelResetBtn').addEventListener('click', closeConfirmModalSafely);
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirmModalSafely();
+      });
 
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
         const cb = activeConfirmCallback;
@@ -5642,12 +5680,16 @@
         qrModal.classList.remove('hidden');
       });
 
-      document.getElementById('closeQrModalBtn').addEventListener('click', () => {
+      const closeQrModalSafely = () => {
         const wasOpen = !qrModal.classList.contains('hidden');
         qrModal.classList.add('hidden');
         if (wasOpen && history.state && history.state.portalModal === 'qrModal') {
           popPortalHistorySilently();
         }
+      };
+      document.getElementById('closeQrModalBtn').addEventListener('click', closeQrModalSafely);
+      qrModal.addEventListener('click', (e) => {
+        if (e.target === qrModal) closeQrModalSafely();
       });
 
       document.querySelectorAll('.qr-tab-btn').forEach(btn => {
@@ -5862,6 +5904,9 @@
       };
       document.getElementById('closeEditEquipmentBtn')?.addEventListener('click', closeEditEquipModal);
       document.getElementById('cancelEditEquipmentBtn')?.addEventListener('click', closeEditEquipModal);
+      editEquipModal?.addEventListener('click', (e) => {
+        if (e.target === editEquipModal) closeEditEquipModal();
+      });
       document.getElementById('saveEditEquipmentBtn')?.addEventListener('click', async () => {
         if (!isCurrentShiftEditable() || editingEquipmentId === null) { closeEditEquipModal(); return; }
         const newName = (document.getElementById('editEquipName')?.value || '').trim();
@@ -6042,10 +6087,16 @@
       // 1) Pasang base state awal & aktifkan exit guard pada interaksi pertama agar tidak dilewati Chrome.
       // 2) Setiap buka menu/modal membuat entri history asli sehingga Back selalu kembali 1 langkah.
       try {
-        const cleanBase = window.location.pathname + window.location.search;
-        history.replaceState({ portalBase: true }, '', cleanBase);
         if (openedViaQrUnit) {
-          pushPortalHistoryState({ portalScreen: 'report-screen', prev: 'home' }, 'report-screen');
+          const homeUrl = new URL(window.location.href);
+          homeUrl.searchParams.delete('unit');
+          history.replaceState({ portalBase: true }, '', homeUrl.pathname + homeUrl.search);
+          const qrReportUrl = `${window.location.pathname}?unit=${encodeURIComponent(activeUnitId)}#p-report-screen`;
+          history.pushState({ portalScreen: 'report-screen', prev: 'home' }, '', qrReportUrl);
+          portalScreenHistoryDepth++;
+        } else {
+          const cleanBase = window.location.pathname + window.location.search;
+          history.replaceState({ portalBase: true }, '', cleanBase);
         }
       } catch (e) {}
 
@@ -6191,18 +6242,30 @@
 <script id="portal-today-shift">
 (function () {
   function updatePortalTodayShift() {
-    const iso = getCurrentDutyDateISO();
-    const groupLabel = getGroupForDutyDate(iso);
-    const groupLetter = groupLabel.replace(/^Group\s+/i, '');
+    const calendarIso = getCurrentCalendarDateISO();
+    const dutyIso = getCurrentDutyDateISO();
+    const activeGroupLabel = getGroupForDutyDate(dutyIso);
+    const activeGroupLetter = activeGroupLabel.replace(/^Group\s+/i, '');
 
     const dayEl = document.getElementById('portalTodayName');
     const dateEl = document.getElementById('portalTodayDate');
     const groupEl = document.getElementById('portalTodayGroup');
     const captionEl = document.getElementById('portalShiftCaption');
-    if (dayEl) dayEl.textContent = getIndonesianDayName(iso);
-    if (dateEl) dateEl.textContent = formatIndonesianDate(iso);
-    if (groupEl) groupEl.textContent = groupLetter;
-    if (captionEl) captionEl.textContent = `${groupLabel} bertugas (piket 07.30 WIB)`;
+
+    // Hari & tanggal di Beranda selalu mengikuti tanggal kalender aktual WIB (berganti pukul 00.00 WIB).
+    if (dayEl) dayEl.textContent = getIndonesianDayName(calendarIso);
+    if (dateEl) dateEl.textContent = formatIndonesianDate(calendarIso);
+    // Kotak Regu tetap menampilkan regu piket yang sedang bertugas aktif (siklus 07.30–07.30 WIB).
+    if (groupEl) groupEl.textContent = activeGroupLetter;
+
+    if (captionEl) {
+      if (calendarIso !== dutyIso) {
+        const nextGroupLabel = getGroupForDutyDate(calendarIso);
+        captionEl.textContent = `Piket aktif: ${activeGroupLabel} (s/d 07.30 WIB) • Jam 07.30 ganti ${nextGroupLabel}`;
+      } else {
+        captionEl.textContent = `${activeGroupLabel} bertugas (piket 07.30 WIB)`;
+      }
+    }
   }
 
   window.__refreshPortalTodayShift = updatePortalTodayShift;
